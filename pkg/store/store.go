@@ -276,13 +276,11 @@ func (o *Store) AddToken(token *model.Token) error {
 	if err == nil { // found
 		if o.cfg.Force {
 			// select the existing manifest to fully populate its fields
-			if err := existing.Select(o.Ctx, o.DB); err != nil {
-				// coverage:ignore
+			if err := existing.Select(o.Ctx, o.DB); err != nil { // coverage-ignore
 				return fmt.Errorf("error selecting existing token: %w", err)
 			}
 
-			if err := existing.Delete(o.Ctx, o.DB); err != nil {
-				// coverage:ignore
+			if err := existing.Delete(o.Ctx, o.DB); err != nil { // coverage-ignore
 				return fmt.Errorf("error deleting existing token: %w", err)
 			}
 		} else {
@@ -295,8 +293,7 @@ func (o *Store) AddToken(token *model.Token) error {
 				)
 			}
 		}
-	} else if err != sql.ErrNoRows {
-		// coverage:ignore
+	} else if err != sql.ErrNoRows { // coverage-ignore
 		return err
 	}
 
@@ -1048,8 +1045,7 @@ func (o *Store) GetTokenBytes(manifestID string) ([]byte, error) {
 		return nil, err
 	}
 
-	if len(tokens) > 1 {
-		// coverage:ignore
+	if len(tokens) > 1 { // coverage-ignore
 		return nil, fmt.Errorf("multiple tokens with manifest ID %s", manifestID)
 	}
 
@@ -1277,24 +1273,21 @@ func (o *Store) Clear() error {
 // StringAggregatorExpr returns an expression using a dialect-specific
 // function to aggregate the specified column (must be TEXT) into a
 // comma-separated list.
-func (o *Store) StringAggregatorExpr(columnName string) string {
-	// coverage:ignore
+func (o *Store) StringAggregatorExpr(columnName string) string { // coverage-ignore
 	dialect := o.DB.Dialect().Name().String()
 	return StringAggregatorExprForDialect(dialect, columnName)
 }
 
 // ConcatExpr returns dialect-specific expression concatenated provided
 // strings.
-func (o *Store) ConcatExpr(tokens ...string) string {
-	// coverage:ignore
+func (o *Store) ConcatExpr(tokens ...string) string { // coverage-ignore
 	dialect := o.DB.Dialect().Name().String()
 	return ConcatExprForDialect(dialect, tokens...)
 }
 
 // HexExpr returns a dialect-specific expression to perform hex encoding
 // on the specified column.
-func (o *Store) HexExpr(columnName string) string {
-	// coverage:ignore
+func (o *Store) HexExpr(columnName string) string { // coverage-ignore
 	dialect := o.DB.Dialect().Name().String()
 	return HexExprForDialect(dialect, columnName)
 }

@@ -18,8 +18,7 @@ func StatefulEnvironmentsFromCoRIM(origin *comid.StatefulEnvironments) ([]*State
 
 	for i, originEnv := range origin.Values {
 		env, err := NewStatefulEnvironmentFromCoRIM(&originEnv)
-		if err != nil {
-			// coverage:ignore
+		if err != nil { // coverage-ignore
 			return nil, fmt.Errorf("error converting stateful environment at index %d: %w", i, err)
 		}
 
@@ -38,8 +37,7 @@ func StatefulEnvironmentsToCoRIM(origin []*StatefulEnvironment) (*comid.Stateful
 
 	for i, originEnv := range origin {
 		env, err := originEnv.ToCoRIM()
-		if err != nil {
-			// coverage:ignore
+		if err != nil { // coverage-ignore
 			return nil, fmt.Errorf("could not convert stateful environment at index %d: %w", i, err)
 		}
 
@@ -65,8 +63,7 @@ type StatefulEnvironment struct {
 func NewStatefulEnvironmentFromCoRIM(origin *comid.StatefulEnvironment) (*StatefulEnvironment, error) {
 	var ret StatefulEnvironment
 
-	if err := ret.FromCoRIM(origin); err != nil {
-		// coverage:ignore
+	if err := ret.FromCoRIM(origin); err != nil { // coverage-ignore
 		return nil, err
 	}
 
@@ -76,8 +73,7 @@ func NewStatefulEnvironmentFromCoRIM(origin *comid.StatefulEnvironment) (*Statef
 func SelectStatefulEnvironment(ctx context.Context, db bun.IDB, id int64) (*StatefulEnvironment, error) {
 	ret := StatefulEnvironment{ID: id}
 
-	if err := ret.Select(ctx, db); err != nil {
-		// coverage:ignore
+	if err := ret.Select(ctx, db); err != nil { // coverage-ignore
 		return nil, err
 	}
 
@@ -106,14 +102,12 @@ func (o *StatefulEnvironment) OwnerName() string {
 
 func (o *StatefulEnvironment) FromCoRIM(origin *comid.StatefulEnvironment) error {
 	env, err := NewEnvironmentFromCoRIM(&origin.Environment)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return fmt.Errorf("environment: %w", err)
 	}
 
 	meas, err := MeasurementsFromCoRIM(origin.Measurements)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return err
 	}
 
@@ -127,15 +121,13 @@ func (o *StatefulEnvironment) ToCoRIM() (*comid.StatefulEnvironment, error) {
 	var ret comid.StatefulEnvironment
 
 	env, err := o.Environment.ToCoRIM()
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, fmt.Errorf("environment: %w", err)
 	}
 	ret.Environment = *env
 
 	meas, err := MeasurementsToCoRIM(o.Measurements)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, fmt.Errorf("key list: %w", err)
 	}
 	ret.Measurements = meas
@@ -160,14 +152,12 @@ func (o *StatefulEnvironment) Insert(ctx context.Context, db bun.IDB) error {
 		return err
 	}
 
-	if err := o.Environment.Insert(ctx, db); err != nil {
-		// coverage:ignore
+	if err := o.Environment.Insert(ctx, db); err != nil { // coverage-ignore
 		return err
 	}
 	o.EnvironmentID = o.Environment.ID
 
-	if _, err := db.NewInsert().Model(o).Exec(ctx); err != nil {
-		// coverage:ignore
+	if _, err := db.NewInsert().Model(o).Exec(ctx); err != nil { // coverage-ignore
 		return err
 	}
 
@@ -175,8 +165,7 @@ func (o *StatefulEnvironment) Insert(ctx context.Context, db bun.IDB) error {
 		mea.OwnerID = o.ID
 		mea.OwnerType = "stateful_environment"
 
-		if err := mea.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := mea.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("measurement at index %d: %w", i, err)
 		}
 	}
@@ -201,8 +190,7 @@ func (o *StatefulEnvironment) Select(ctx context.Context, db bun.IDB) error {
 	}
 
 	for i, mea := range o.Measurements {
-		if err := mea.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := mea.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("measurement at index %d: %w", i, err)
 		}
 	}
@@ -221,14 +209,12 @@ func (o *StatefulEnvironment) Delete(ctx context.Context, db bun.IDB) error {
 		}
 	}
 
-	if _, err := db.NewDelete().Model(o).WherePK().Exec(ctx); err != nil {
-		// coverage:ignore
+	if _, err := db.NewDelete().Model(o).WherePK().Exec(ctx); err != nil { // coverage-ignore
 		return err
 	}
 
 	if o.Environment != nil {
-		if err := o.Environment.DeleteIfOrphaned(ctx, db); err != nil {
-			// coverage:ignore
+		if err := o.Environment.DeleteIfOrphaned(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("environment: %w", err)
 		}
 	}

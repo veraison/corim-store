@@ -111,14 +111,12 @@ func (o *ConditionalEndorsementTriple) IsTable() bool {
 
 func (o *ConditionalEndorsementTriple) FromCoRIM(origin *comid.CondEndorseTriple) error {
 	conditions, err := StatefulEnvironmentsFromCoRIM(&origin.Conditions)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return fmt.Errorf("conditions: %w", err)
 	}
 
 	endorsements, err := ValueTriplesFromCoRIM(&origin.Endorsements, EndorsedValueTriple)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return fmt.Errorf("endorsements: %w", err)
 	}
 
@@ -132,15 +130,13 @@ func (o *ConditionalEndorsementTriple) ToCoRIM() (*comid.CondEndorseTriple, erro
 	var ret comid.CondEndorseTriple
 
 	conditions, err := StatefulEnvironmentsToCoRIM(o.Conditions)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, fmt.Errorf("conditions: %w", err)
 	}
 	ret.Conditions = *conditions
 
 	endorsements, err := ValueTriplesToCoRIM(o.Endorsements, EndorsedValueTriple)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, fmt.Errorf("endorsements: %w", err)
 	}
 	ret.Endorsements = *endorsements
@@ -177,16 +173,14 @@ func (o *ConditionalEndorsementTriple) Insert(ctx context.Context, db bun.IDB) e
 		return err
 	}
 
-	if _, err := db.NewInsert().Model(o).Exec(ctx); err != nil {
-		// coverage:ignore
+	if _, err := db.NewInsert().Model(o).Exec(ctx); err != nil { // coverage-ignore
 		return err
 	}
 
 	for i, cond := range o.Conditions {
 		cond.TripleID = o.ID
 
-		if err := cond.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := cond.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("conditions[%d]: %w", i, err)
 		}
 	}
@@ -195,8 +189,7 @@ func (o *ConditionalEndorsementTriple) Insert(ctx context.Context, db bun.IDB) e
 		endorsement.OwnerID = o.ID
 		endorsement.OwnerType = "conditional_endorsement_triple"
 
-		if err := endorsement.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := endorsement.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("endorsements[%d]: %w", i, err)
 		}
 	}
@@ -221,15 +214,13 @@ func (o *ConditionalEndorsementTriple) Select(ctx context.Context, db bun.IDB) e
 	}
 
 	for i, cond := range o.Conditions {
-		if err := cond.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := cond.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("conditions[%d]: %w", i, err)
 		}
 	}
 
 	for i, endorsement := range o.Endorsements {
-		if err := endorsement.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := endorsement.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("endorsements[%d]: %w", i, err)
 		}
 	}
@@ -243,15 +234,13 @@ func (o *ConditionalEndorsementTriple) Delete(ctx context.Context, db bun.IDB) e
 	}
 
 	for i, cond := range o.Conditions {
-		if err := cond.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := cond.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("conditions[%d]: %w", i, err)
 		}
 	}
 
 	for i, endorsement := range o.Endorsements {
-		if err := endorsement.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := endorsement.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("endorsements[%d]: %w", i, err)
 		}
 	}

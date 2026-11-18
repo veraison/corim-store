@@ -69,8 +69,7 @@ func (o *CompositeKeyStore) Get(sc *corim.SignedCorim) (KeyStoreEntry, error) {
 		entry, err := store.Get(sc)
 		if err == nil {
 			return entry, nil
-		} else if !errors.Is(err, ErrKeyNotFound) {
-			// coverage:ignore
+		} else if !errors.Is(err, ErrKeyNotFound) { // coverage-ignore
 			return nil, err
 		}
 	}
@@ -122,8 +121,7 @@ func KeyEntryFromPublicKey(pub crypto.PublicKey) (*KeyEntry, error) {
 	}
 
 	keyBytes, err := coseKey.MarshalCBOR()
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, err
 	}
 
@@ -150,14 +148,12 @@ func KeyStoreFromJWKBytes(data []byte) (*SingleKeyStore, error) {
 	}
 
 	jpub, err := key.PublicKey()
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, err
 	}
 
 	var pub crypto.PublicKey
-	if err := jpub.Raw(&pub); err != nil {
-		// coverage:ignore
+	if err := jpub.Raw(&pub); err != nil { // coverage-ignore
 		return nil, err
 	}
 
@@ -220,8 +216,7 @@ func NewX5ChainKeyStoreWithSystemCerts() (*X5ChainKeyStore, error) {
 
 	var err error
 	ret.rootCerts, err = x509.SystemCertPool()
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, err
 	}
 

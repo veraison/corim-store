@@ -228,13 +228,11 @@ func (o *Measurement) FromCoRIM(origin *comid.Measurement) error {
 		var svn int64
 
 		switch t := origin.Val.SVN.Value.(type) {
-		case comid.TaggedSVN:
-			// coverage:ignore
+		case comid.TaggedSVN: // coverage-ignore
 			svn = int64(t)
 		case *comid.TaggedSVN:
 			svn = int64(*t)
-		case comid.TaggedMinSVN:
-			// coverage:ignore
+		case comid.TaggedMinSVN: // coverage-ignore
 			svn = int64(t)
 		case *comid.TaggedMinSVN:
 			svn = int64(*t)
@@ -864,8 +862,7 @@ func mkeyToModel(mkey *comid.Mkey) (keyType string, keyBytes []byte, err error) 
 	default:
 		var err error
 		mkeyBytes, err = mkey.MarshalCBOR()
-		if err != nil {
-			// coverage:ignore
+		if err != nil { // coverage-ignore
 			return "", nil, fmt.Errorf("could not CBOR-encode group: %w", err)
 		}
 	}

@@ -957,8 +957,7 @@ func (o *EnvironmentQuery) UpdateFromModel(env *model.Environment) *EnvironmentQ
 
 func (o *EnvironmentQuery) UpdateFromCoRIM(corimEnv *comid.Environment) error {
 	env, err := model.NewEnvironmentFromCoRIM(corimEnv)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return err
 	}
 
@@ -1550,8 +1549,7 @@ func (o *TripleQuery[T, TT]) restoreTripleIDs() {
 }
 
 func (o *TripleQuery[T, TT]) saveEnvIDs() {
-	if o.envSaved {
-		// coverage:ignore
+	if o.envSaved { // coverage-ignore
 		return
 	}
 
@@ -1667,8 +1665,7 @@ func (o *DomainEntryQuery) IsEmpty() bool {
 }
 
 func (o *DomainEntryQuery) saveEnvIDs() {
-	if o.envSaved {
-		// coverage:ignore
+	if o.envSaved { // coverage-ignore
 		return
 	}
 
@@ -2008,8 +2005,7 @@ func (o *DomainTripleQuery[T]) IsEmpty() bool {
 }
 
 func (o *DomainTripleQuery[T]) saveTripleIDs() {
-	if o.tripleSaved {
-		// coverage:ignore
+	if o.tripleSaved { // coverage-ignore
 		return
 	}
 
@@ -2027,8 +2023,7 @@ func (o *DomainTripleQuery[T]) restoreTripleIDs() {
 }
 
 func (o *DomainTripleQuery[T]) saveDomainIDEnvIDs() {
-	if o.domainIDEnvSaved {
-		// coverage:ignore
+	if o.domainIDEnvSaved { // coverage-ignore
 		return
 	}
 
@@ -2234,8 +2229,7 @@ func (o *StatefulEnvironmentQuery) IsEmpty() bool {
 }
 
 func (o *StatefulEnvironmentQuery) saveEnvIDs() {
-	if o.envSaved {
-		// coverage:ignore
+	if o.envSaved { // coverage-ignore
 		return
 	}
 
@@ -2376,8 +2370,7 @@ func (o *EndorsementQuery) IsEmpty() bool {
 }
 
 func (o *EndorsementQuery) saveEnvIDs() {
-	if o.envSaved {
-		// coverage:ignore
+	if o.envSaved { // coverage-ignore
 		return
 	}
 
@@ -4413,8 +4406,7 @@ func (o *TokenQuery) Run(ctx context.Context, db bun.IDB) ([]*model.Token, error
 		o.AuthoritySubquery().ownerTypes = nil
 		o.AuthoritySubquery().ownerIDs = nil
 
-		if err != nil {
-			// coverage:ignore
+		if err != nil { // coverage-ignore
 			o.restoreIDs()
 			return nil, fmt.Errorf("authority: %w", err)
 		}

@@ -42,13 +42,11 @@ func (o *Token) Select(ctx context.Context, db bun.IDB) error {
 
 func (o *Token) Insert(ctx context.Context, db bun.IDB) error {
 	tx, err := db.BeginTx(ctx, nil)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return err
 	}
 
-	if _, err := tx.NewInsert().Model(o).Exec(ctx); err != nil {
-		// coverage:ignore
+	if _, err := tx.NewInsert().Model(o).Exec(ctx); err != nil { // coverage-ignore
 		_ = tx.Rollback()
 		return err
 	}
@@ -57,8 +55,7 @@ func (o *Token) Insert(ctx context.Context, db bun.IDB) error {
 		ck.OwnerID = o.ID
 		ck.OwnerType = "token"
 
-		if err := ck.Insert(ctx, tx); err != nil {
-			// coverage:ignore
+		if err := ck.Insert(ctx, tx); err != nil { // coverage-ignore
 			_ = tx.Rollback()
 			return fmt.Errorf("error inserting crypto key %+v: %w", ck, err)
 		}
@@ -73,21 +70,18 @@ func (o *Token) Delete(ctx context.Context, db bun.IDB) error {
 	}
 
 	tx, err := db.BeginTx(ctx, nil)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return err
 	}
 
 	for _, ck := range o.Authority {
-		if err := ck.Delete(ctx, tx); err != nil {
-			// coverage:ignore
+		if err := ck.Delete(ctx, tx); err != nil { // coverage-ignore
 			_ = tx.Rollback()
 			return err
 		}
 	}
 
-	if _, err := tx.NewDelete().Model(o).WherePK().Exec(ctx); err != nil {
-		// coverage:ignore
+	if _, err := tx.NewDelete().Model(o).WherePK().Exec(ctx); err != nil { // coverage-ignore
 		_ = tx.Rollback()
 		return err
 

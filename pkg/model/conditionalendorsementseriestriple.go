@@ -19,8 +19,7 @@ func ConditionalEndorsementSeriesRecordsFromCoRIM(
 	ret := make([]*ConditionalEndorsementSeriesRecord, 0, len(origin.Values))
 	for i, origRecord := range origin.Values {
 		record, err := NewConditionalEndorsementSeriesRecordFromCoRIM(&origRecord)
-		if err != nil {
-			// coverage:ignore
+		if err != nil { // coverage-ignore
 			return nil, fmt.Errorf("record[%d]: %w", i, err)
 		}
 
@@ -37,8 +36,7 @@ func ConditionalEndorsementSeriesRecordsToCoRIM(
 
 	for i, origRecord := range origin {
 		record, err := origRecord.ToCoRIM()
-		if err != nil {
-			// coverage:ignore
+		if err != nil { // coverage-ignore
 			return comid.CondEndorseSeriesRecords{}, fmt.Errorf("record[%d]: %w", i, err)
 		}
 
@@ -92,14 +90,12 @@ func (o *ConditionalEndorsementSeriesRecord) IsTable() bool {
 
 func (o *ConditionalEndorsementSeriesRecord) FromCoRIM(origin *comid.CondEndorseSeriesRecord) error {
 	condition, err := MeasurementsFromCoRIM(origin.Condition)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return fmt.Errorf("condition: %w", err)
 	}
 
 	addition, err := MeasurementsFromCoRIM(origin.Addition)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return fmt.Errorf("addition: %w", err)
 	}
 
@@ -111,14 +107,12 @@ func (o *ConditionalEndorsementSeriesRecord) FromCoRIM(origin *comid.CondEndorse
 
 func (o *ConditionalEndorsementSeriesRecord) ToCoRIM() (*comid.CondEndorseSeriesRecord, error) {
 	condition, err := MeasurementsToCoRIM(o.Condition)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, fmt.Errorf("condition: %w", err)
 	}
 
 	addition, err := MeasurementsToCoRIM(o.Addition)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, fmt.Errorf("addition: %w", err)
 	}
 
@@ -145,8 +139,7 @@ func (o *ConditionalEndorsementSeriesRecord) Insert(ctx context.Context, db bun.
 		return err
 	}
 
-	if _, err := db.NewInsert().Model(o).Exec(ctx); err != nil {
-		// coverage:ignore
+	if _, err := db.NewInsert().Model(o).Exec(ctx); err != nil { // coverage-ignore
 		return err
 	}
 
@@ -154,8 +147,7 @@ func (o *ConditionalEndorsementSeriesRecord) Insert(ctx context.Context, db bun.
 		measurement.OwnerID = o.ID
 		measurement.OwnerType = "ces_record_condition"
 
-		if err := measurement.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := measurement.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("condition[%d]: %w", i, err)
 		}
 	}
@@ -164,8 +156,7 @@ func (o *ConditionalEndorsementSeriesRecord) Insert(ctx context.Context, db bun.
 		measurement.OwnerID = o.ID
 		measurement.OwnerType = "ces_record_addition"
 
-		if err := measurement.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := measurement.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("addition[%d]: %w", i, err)
 		}
 	}
@@ -333,26 +324,22 @@ func (o *ConditionalEndorsementSeriesTriple) IsTable() bool {
 
 func (o *ConditionalEndorsementSeriesTriple) FromCoRIM(origin *comid.CondEndorseSeriesTriple) error {
 	env, err := NewEnvironmentFromCoRIM(&origin.CommonCondition.Environment)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return fmt.Errorf("common condition environment: %w", err)
 	}
 
 	meas, err := MeasurementsFromCoRIM(origin.CommonCondition.Measurements)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return fmt.Errorf("common condition measurements: %w", err)
 	}
 
 	auth, err := CryptoKeysFromCoRIM(origin.CommonCondition.AuthorizedBy)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return fmt.Errorf("common condition authorized-by: %w", err)
 	}
 
 	series, err := ConditionalEndorsementSeriesRecordsFromCoRIM(origin.Series)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return fmt.Errorf("series: %w", err)
 	}
 
@@ -368,29 +355,25 @@ func (o *ConditionalEndorsementSeriesTriple) ToCoRIM() (*comid.CondEndorseSeries
 	var ret comid.CondEndorseSeriesTriple
 
 	env, err := o.Environment.ToCoRIM()
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, fmt.Errorf("condition environment: %w", err)
 	}
 	ret.CommonCondition.Environment = *env
 
 	meas, err := MeasurementsToCoRIM(o.Measurements)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, fmt.Errorf("condition measurements: %w", err)
 	}
 	ret.CommonCondition.Measurements = meas
 
 	auth, err := CryptoKeysToCoRIM(o.AuthorizedBy)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, fmt.Errorf("condition authorized-by: %w", err)
 	}
 	ret.CommonCondition.AuthorizedBy = auth
 
 	series, err := ConditionalEndorsementSeriesRecordsToCoRIM(o.Series)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, fmt.Errorf("series: %w", err)
 	}
 	ret.Series = series
@@ -425,14 +408,12 @@ func (o *ConditionalEndorsementSeriesTriple) Insert(ctx context.Context, db bun.
 		return err
 	}
 
-	if err := o.Environment.Insert(ctx, db); err != nil {
-		// coverage:ignore
+	if err := o.Environment.Insert(ctx, db); err != nil { // coverage-ignore
 		return err
 	}
 	o.EnvironmentID = o.Environment.ID
 
-	if _, err := db.NewInsert().Model(o).Exec(ctx); err != nil {
-		// coverage:ignore
+	if _, err := db.NewInsert().Model(o).Exec(ctx); err != nil { // coverage-ignore
 		return err
 	}
 
@@ -440,8 +421,7 @@ func (o *ConditionalEndorsementSeriesTriple) Insert(ctx context.Context, db bun.
 		mea.OwnerID = o.ID
 		mea.OwnerType = "ces_common_condition"
 
-		if err := mea.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := mea.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("common condition measurement[%d]: %w", i, err)
 		}
 	}
@@ -450,8 +430,7 @@ func (o *ConditionalEndorsementSeriesTriple) Insert(ctx context.Context, db bun.
 		auth.OwnerID = o.ID
 		auth.OwnerType = "ces_common_condition"
 
-		if err := auth.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := auth.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("common condition authorized-by[%d]: %w", i, err)
 		}
 	}
@@ -459,8 +438,7 @@ func (o *ConditionalEndorsementSeriesTriple) Insert(ctx context.Context, db bun.
 	for i, record := range o.Series {
 		record.TripleID = o.ID
 
-		if err := record.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := record.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("series[%d]: %w", i, err)
 		}
 	}
@@ -487,22 +465,19 @@ func (o *ConditionalEndorsementSeriesTriple) Select(ctx context.Context, db bun.
 	}
 
 	for i, measurement := range o.Measurements {
-		if err := measurement.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := measurement.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("common condition measurement[%d]: %w", i, err)
 		}
 	}
 
 	for i, auth := range o.AuthorizedBy {
-		if err := auth.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := auth.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("condition authorized-by[%d]: %w", i, err)
 		}
 	}
 
 	for i, record := range o.Series {
-		if err := record.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := record.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("series[%d]: %w", i, err)
 		}
 	}
@@ -516,33 +491,28 @@ func (o *ConditionalEndorsementSeriesTriple) Delete(ctx context.Context, db bun.
 	}
 
 	for i, measurement := range o.Measurements {
-		if err := measurement.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := measurement.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("condition measurement[%d]: %w", i, err)
 		}
 	}
 
 	for i, auth := range o.AuthorizedBy {
-		if err := auth.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := auth.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("condition authorized-by[%d]: %w", i, err)
 		}
 	}
 
 	for i, record := range o.Series {
-		if err := record.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := record.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("series[%d]: %w", i, err)
 		}
 	}
 
-	if _, err := db.NewDelete().Model(o).WherePK().Exec(ctx); err != nil {
-		// coverage:ignore
+	if _, err := db.NewDelete().Model(o).WherePK().Exec(ctx); err != nil { // coverage-ignore
 		return err
 	}
 
-	if err := o.Environment.DeleteIfOrphaned(ctx, db); err != nil {
-		// coverage:ignore
+	if err := o.Environment.DeleteIfOrphaned(ctx, db); err != nil { // coverage-ignore
 		return fmt.Errorf("environment: %w", err)
 	}
 

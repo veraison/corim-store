@@ -249,8 +249,7 @@ func (o *ModuleTag) ToCoRIM() (*comid.Comid, error) {
 	}
 
 	ret.Triples.Extensions, err = CoMIDExtensionsToCoRIM(o.TriplesExtensions)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, err
 	}
 
@@ -288,8 +287,7 @@ func (o *ModuleTag) Insert(ctx context.Context, db bun.IDB) error {
 		return err
 	}
 
-	if _, err := db.NewInsert().Model(o).Exec(ctx); err != nil {
-		// coverage:ignore
+	if _, err := db.NewInsert().Model(o).Exec(ctx); err != nil { // coverage-ignore
 		return err
 	}
 
@@ -297,8 +295,7 @@ func (o *ModuleTag) Insert(ctx context.Context, db bun.IDB) error {
 		entity.OwnerID = o.ID
 		entity.OwnerType = "module_tag"
 
-		if err := entity.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := entity.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("error inserting linked tag %+v: %w", entity, err)
 		}
 	}
@@ -306,8 +303,7 @@ func (o *ModuleTag) Insert(ctx context.Context, db bun.IDB) error {
 	for _, link := range o.LinkedTags {
 		link.ModuleID = o.ID
 
-		if err := link.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := link.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("error inserting linked tag %+v: %w", link, err)
 		}
 	}
@@ -316,8 +312,7 @@ func (o *ModuleTag) Insert(ctx context.Context, db bun.IDB) error {
 		triple.OwnerID = o.ID
 		triple.OwnerType = "module_tag"
 
-		if err := triple.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("error inserting value triple %+v: %w", triple, err)
 		}
 	}
@@ -325,8 +320,7 @@ func (o *ModuleTag) Insert(ctx context.Context, db bun.IDB) error {
 	for _, triple := range o.KeyTriples {
 		triple.ModuleID = o.ID
 
-		if err := triple.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("error inserting key triple %+v: %w", triple, err)
 		}
 	}
@@ -334,8 +328,7 @@ func (o *ModuleTag) Insert(ctx context.Context, db bun.IDB) error {
 	for _, triple := range o.ConditionalEndorsementTriples {
 		triple.ModuleID = o.ID
 
-		if err := triple.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("error inserting conditional endorsement triple %+v: %w", triple, err)
 		}
 	}
@@ -343,8 +336,7 @@ func (o *ModuleTag) Insert(ctx context.Context, db bun.IDB) error {
 	for _, triple := range o.ConditionalEndorsementSeriesTriples {
 		triple.ModuleID = o.ID
 
-		if err := triple.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("error inserting conditional endorsement series triple %+v: %w", triple, err)
 		}
 	}
@@ -352,8 +344,7 @@ func (o *ModuleTag) Insert(ctx context.Context, db bun.IDB) error {
 	for _, triple := range o.TrustDependencyTriples {
 		triple.ModuleID = o.ID
 
-		if err := triple.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("error inserting trust dependency triple %+v: %w", triple, err)
 		}
 	}
@@ -361,8 +352,7 @@ func (o *ModuleTag) Insert(ctx context.Context, db bun.IDB) error {
 	for _, triple := range o.DomainMembershipTriples {
 		triple.ModuleID = o.ID
 
-		if err := triple.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("error inserting domain membership triple %+v: %w", triple, err)
 		}
 	}
@@ -371,8 +361,7 @@ func (o *ModuleTag) Insert(ctx context.Context, db bun.IDB) error {
 		ext.OwnerID = o.ID
 		ext.OwnerType = "module_tag"
 
-		if err := ext.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := ext.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("error inserting extension %+v: %w", ext, err)
 		}
 	}
@@ -381,8 +370,7 @@ func (o *ModuleTag) Insert(ctx context.Context, db bun.IDB) error {
 		ext.OwnerID = o.ID
 		ext.OwnerType = "triples"
 
-		if err := ext.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := ext.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("error inserting extension %+v: %w", ext, err)
 		}
 	}
@@ -415,50 +403,43 @@ func (o *ModuleTag) Select(ctx context.Context, db bun.IDB) error {
 	}
 
 	for i, entity := range o.Entities {
-		if err := entity.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := entity.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("entity at index %d: %w", i, err)
 		}
 	}
 
 	for i, triple := range o.ValueTriples {
-		if err := triple.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("value triple at index %d: %w", i, err)
 		}
 	}
 
 	for i, triple := range o.KeyTriples {
-		if err := triple.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("key triple at index %d: %w", i, err)
 		}
 	}
 
 	for i, triple := range o.ConditionalEndorsementTriples {
-		if err := triple.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("conditional endorsement triple at index %d: %w", i, err)
 		}
 	}
 
 	for i, triple := range o.ConditionalEndorsementSeriesTriples {
-		if err := triple.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("conditional endorsement series triple at index %d: %w", i, err)
 		}
 	}
 
 	for i, triple := range o.TrustDependencyTriples {
-		if err := triple.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("trust dependency triple at index %d: %w", i, err)
 		}
 	}
 
 	for i, triple := range o.DomainMembershipTriples {
-		if err := triple.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("domain membership triple at index %d: %w", i, err)
 		}
 	}
@@ -472,71 +453,61 @@ func (o *ModuleTag) Delete(ctx context.Context, db bun.IDB) error { // nolint:du
 	}
 
 	for i, tag := range o.LinkedTags {
-		if err := tag.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := tag.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("linked tag at index %d: %w", i, err)
 		}
 	}
 
 	for i, entity := range o.Entities {
-		if err := entity.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := entity.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("entity at index %d: %w", i, err)
 		}
 	}
 
 	for i, triple := range o.ValueTriples {
-		if err := triple.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("value triple at index %d: %w", i, err)
 		}
 	}
 
 	for i, triple := range o.KeyTriples {
-		if err := triple.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("key triple at index %d: %w", i, err)
 		}
 	}
 
 	for i, triple := range o.ConditionalEndorsementTriples {
-		if err := triple.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("conditional endorsement triple at index %d: %w", i, err)
 		}
 	}
 
 	for i, triple := range o.ConditionalEndorsementSeriesTriples {
-		if err := triple.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("conditional endorsement series triple at index %d: %w", i, err)
 		}
 	}
 
 	for i, triple := range o.TrustDependencyTriples {
-		if err := triple.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("trust dependency triple at index %d: %w", i, err)
 		}
 	}
 
 	for i, triple := range o.DomainMembershipTriples {
-		if err := triple.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := triple.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("domain membership triple at index %d: %w", i, err)
 		}
 	}
 
 	for i, extension := range o.Extensions {
-		if err := extension.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := extension.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("extension at index %d: %w", i, err)
 		}
 	}
 
 	for i, extension := range o.TriplesExtensions {
-		if err := extension.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := extension.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("triples extension at index %d: %w", i, err)
 		}
 	}
