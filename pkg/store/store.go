@@ -305,63 +305,51 @@ func (o *Store) AddToken(token *model.Token) error {
 
 // AddManifest adds the provided manifest to the store.
 func (o *Store) AddManifest(m *model.Manifest) error {
-	var existing model.Manifest
-
 	if o.cfg.RequireLabel && m.Label == "" {
 		return ErrNoLabel
 	}
 
-	err := o.DB.NewSelect().Model(&existing).Where("manifest_id = ?", m.ManifestID).Scan(o.Ctx)
-	if err == nil { // found
-		if o.cfg.Force {
+	// Validate before changing anything, so that with '--force' flag a
+	// bad manifest that will be rejected does not remove the existing one.
+	if err := m.Validate(); err != nil {
+		return err
+	}
+
+	// Look up, delete and insert in one transaction, so that the existing
+	// manifest is kept if the insert fails, and is not changed by someone
+	// else between being read and deleted. RunInTx commits if the function
+	// returns nil, and rolls back otherwise.
+	return o.DB.RunInTx(o.Ctx, nil, func(ctx context.Context, tx bun.Tx) error {
+		var existing model.Manifest
+
+		err := tx.NewSelect().Model(&existing).Where("manifest_id = ?", m.ManifestID).Scan(ctx)
+		if err == nil { // found
+			if !o.cfg.Force {
+				if len(existing.Digest) != 0 && len(m.Digest) != 0 {
+					if slices.Equal(existing.Digest, m.Digest) {
+						return errors.New("already in store (digests match)")
+					}
+					return errors.New("already in store but digests differ")
+				}
+				return errors.New("already in store")
+			}
+
 			// select the existing manifest to fully populate its fields
-			if err := existing.Select(o.Ctx, o.DB); err != nil {
+			if err := existing.Select(ctx, tx); err != nil {
 				return fmt.Errorf("error selecting existing manifest: %w", err)
 			}
 
-			tx, err := o.DB.BeginTx(o.Ctx, nil)
-			if err != nil {
-				return err
-			}
-
-			if err := existing.Delete(o.Ctx, tx); err != nil {
-				_ = tx.Rollback()
+			if err := existing.Delete(ctx, tx); err != nil {
 				return fmt.Errorf("error deleting existing manifest: %w", err)
 			}
-
-			if err := tx.Commit(); err != nil {
-				return err
-			}
-
-		} else {
-			if len(existing.Digest) != 0 && len(m.Digest) != 0 {
-				if slices.Equal(existing.Digest, m.Digest) {
-					return errors.New("already in store (digests match)")
-				} else {
-					return errors.New(
-						"already in store but digests differ")
-				}
-			} else {
-				return errors.New("already in store")
-			}
+		} else if !errors.Is(err, sql.ErrNoRows) {
+			return err
 		}
-	} else if err != sql.ErrNoRows {
-		return err
-	}
 
-	tx, err := o.DB.BeginTx(o.Ctx, nil)
-	if err != nil {
-		return err
-	}
+		m.TimeAdded = time.Now()
 
-	m.TimeAdded = time.Now()
-
-	if err := m.Insert(o.Ctx, tx); err != nil {
-		_ = tx.Rollback()
-		return err
-	}
-
-	return tx.Commit()
+		return m.Insert(ctx, tx)
+	})
 }
 
 // GetManifest returns the manifest associated with the specified manifest ID.
