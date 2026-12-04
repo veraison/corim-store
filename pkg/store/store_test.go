@@ -4,10 +4,12 @@ import (
 	"context"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/uptrace/bun"
+	"github.com/uptrace/bun/dialect"
 	"github.com/veraison/corim-store/pkg/model"
 	"github.com/veraison/corim-store/pkg/util"
 	"github.com/veraison/corim/comid"
@@ -253,6 +255,102 @@ func TestStore_Manifest_CRUD(t *testing.T) {
 
 	err = store.DeleteManifest(manifest.ManifestID, "label")
 	assert.ErrorContains(t, err, "manifest with ID \"cca-ta\" not found")
+}
+
+// newForceTestStore returns a store with the '--force' flag that holds the manifest
+// from sample/corim/unsigned-cca-ta.cbor, and a second manifest with the same
+// ID, to be added over it.
+func newForceTestStore(t *testing.T) (*Store, *model.Manifest) {
+	bytes, err := os.ReadFile("../../sample/corim/unsigned-cca-ta.cbor")
+	require.NoError(t, err)
+
+	var unsigned corim.UnsignedCorim
+	require.NoError(t, unsigned.FromCBOR(bytes))
+
+	store, err := OpenWithDB(context.Background(), model.NewTestDB(t), OptionForce)
+	require.NoError(t, err)
+
+	original, err := model.NewManifestFromCoRIM(&unsigned)
+	require.NoError(t, err)
+	original.Label = "label"
+	require.NoError(t, store.AddManifest(original))
+
+	replacement, err := model.NewManifestFromCoRIM(&unsigned)
+	require.NoError(t, err)
+	replacement.Label = "label"
+
+	return store, replacement
+}
+
+func TestStore_AddManifest_force_invalid_keeps_existing(t *testing.T) {
+	store, replacement := newForceTestStore(t)
+
+	// invalid: not-before is set but not-after is not
+	notBefore := time.Now()
+	replacement.NotBefore = &notBefore
+	replacement.NotAfter = nil
+
+	err := store.AddManifest(replacement)
+	assert.ErrorContains(t, err, "not-before is set but not-after isn't")
+
+	_, err = store.GetManifest(replacement.ManifestID, "label")
+	assert.NoError(t, err, "existing manifest was deleted")
+}
+
+func TestStore_AddManifest_force_insert_error_keeps_existing(t *testing.T) {
+	store, replacement := newForceTestStore(t)
+
+	// the replacement is valid, but inserting it fails
+	failManifestInserts(t, store)
+
+	err := store.AddManifest(replacement)
+	assert.ErrorContains(t, err, "insert failed")
+
+	_, err = store.GetManifest(replacement.ManifestID, "label")
+	assert.NoError(t, err, "existing manifest was deleted")
+}
+
+// failManifestInserts adds a trigger that makes every insert into the
+// manifests table fail, and removes it when the test ends (the PostgreSQL and
+// MariaDB test databases are shared between tests).
+func failManifestInserts(t *testing.T, store *Store) {
+	var create, drop []string
+
+	switch store.DB.Dialect().Name() {
+	case dialect.SQLite:
+		create = []string{`CREATE TRIGGER fail_insert BEFORE INSERT ON manifests
+			BEGIN SELECT RAISE(ABORT, 'insert failed'); END`}
+		drop = []string{`DROP TRIGGER IF EXISTS fail_insert`}
+	case dialect.PG:
+		create = []string{
+			`CREATE FUNCTION fail_insert() RETURNS trigger AS $$
+			BEGIN RAISE EXCEPTION 'insert failed'; END $$ LANGUAGE plpgsql`,
+			`CREATE TRIGGER fail_insert BEFORE INSERT ON manifests
+			FOR EACH ROW EXECUTE FUNCTION fail_insert()`,
+		}
+		drop = []string{
+			`DROP TRIGGER IF EXISTS fail_insert ON manifests`,
+			`DROP FUNCTION IF EXISTS fail_insert()`,
+		}
+	case dialect.MySQL:
+		create = []string{`CREATE TRIGGER fail_insert BEFORE INSERT ON manifests
+			FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'insert failed'`}
+		drop = []string{`DROP TRIGGER IF EXISTS fail_insert`}
+	default:
+		t.Skipf("unsupported dialect: %s", store.DB.Dialect().Name())
+	}
+
+	t.Cleanup(func() {
+		for _, query := range drop {
+			_, err := store.DB.ExecContext(context.Background(), query)
+			assert.NoError(t, err)
+		}
+	})
+
+	for _, query := range create {
+		_, err := store.DB.ExecContext(store.Ctx, query)
+		require.NoError(t, err)
+	}
 }
 
 func TestStore_StringAggregatorExpr(t *testing.T) {
