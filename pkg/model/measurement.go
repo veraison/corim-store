@@ -305,10 +305,11 @@ func (o *Measurement) FromCoRIM(origin *comid.Measurement) error {
 	}
 
 	if origin.Val.UEID != nil {
+		ueidBytes := origin.Val.UEID.Bytes()
 		o.ValueEntries = append(o.ValueEntries, &MeasurementValueEntry{
 			CodePoint:  MvalUEID,
 			ValueType:  "bytes",
-			ValueBytes: (*[]byte)(origin.Val.UEID),
+			ValueBytes: &ueidBytes,
 		})
 	}
 
@@ -516,7 +517,11 @@ func (o *Measurement) ToCoRIM() (*comid.Measurement, error) {
 
 			switch entry.ValueType {
 			case "bytes":
-				mval.UEID = (*eat.UEID)(entry.ValueBytes)
+				ueid, err := eat.UEIDFromBytes(*entry.ValueBytes)
+				if err != nil {
+					return nil, fmt.Errorf("invalid UEID bytes: %+v", *entry.ValueBytes)
+				}
+				mval.UEID = ueid
 			default:
 				return nil, fmt.Errorf("unexpected UEID type: %s", entry.ValueType)
 			}

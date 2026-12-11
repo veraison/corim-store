@@ -183,6 +183,9 @@ func (o *CoSERVService) runEnvironmentQuery(
 			triples[i] = triple
 		}
 
+		ceq := []coserv.CondEndValQuad{}
+		result.CEQ = &ceq
+
 		for _, triple := range triples {
 			result.AddEndorsedValues(coserv.EndValQuad{
 				Authorities: comid.NewCryptoKeys().Add(o.FallbackAuthority),
@@ -248,6 +251,9 @@ func (o *CoSERVService) runEnvironmentQuery(
 
 			triples[i] = triple
 		}
+
+		tas := []coserv.CoTSStmt{}
+		result.TAS = &tas
 
 		for _, triple := range triples {
 			result.AddAttestationKeys(coserv.AKQuad{

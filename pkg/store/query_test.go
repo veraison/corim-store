@@ -215,7 +215,7 @@ func TestMeasurementValueQuery(t *testing.T) {
 
 	result, err := query.Run(ctx, db)
 	assert.NoError(t, err)
-	assert.Len(t, result, 8)
+	assert.Len(t, result, 9)
 
 	query = NewMeasurementValueQuery().MeasurementID(1)
 	result, err = query.Run(ctx, db)
@@ -280,7 +280,7 @@ func TestMeasurementValueQuery(t *testing.T) {
 		ValueInt(valueInt)
 	result, err = query.Run(ctx, db)
 	assert.NoError(t, err)
-	assert.Len(t, result, 2)
+	assert.Len(t, result, 3)
 
 	query = NewMeasurementValueQuery().
 		UpdateFromModel(&model.MeasurementValueEntry{
@@ -300,7 +300,7 @@ func TestMeasurementValueQuery(t *testing.T) {
 		})
 	result, err = query.Run(ctx, db)
 	assert.NoError(t, err)
-	assert.Len(t, result, 2)
+	assert.Len(t, result, 3)
 
 	query = NewMeasurementValueQuery().
 		UpdateFromModel(&model.MeasurementValueEntry{
@@ -423,7 +423,7 @@ func TestMeasurementQuery(t *testing.T) {
 	})
 	result, err = query.Run(ctx, db)
 	assert.NoError(t, err)
-	assert.Len(t, result, 2)
+	assert.Len(t, result, 3)
 
 	query = NewMeasurementQuery().IntegrityRegister(func(irq *IntegrityRegisterQuery) {
 		irq.IndexText("reg1")
