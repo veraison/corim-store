@@ -50,3 +50,8 @@
       value_type: exact-value
       value_int: 42
       measurement_id: 5
+    - id: 9
+      code_point: 1 # svn
+      value_type: exact-value
+      value_int: 42
+      measurement_id: 4

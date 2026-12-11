@@ -360,11 +360,15 @@ func (o Environment) RenderParts() ([][2]string, error) {
 		case comid.UUIDType:
 			u, err := uuid.FromBytes(*o.InstanceBytes)
 			if err != nil {
-				return nil, fmt.Errorf("class: %w", err)
+				return nil, fmt.Errorf("instance: %w", err)
 			}
 			val = u.String()
 		case comid.UEIDType:
-			val = comid.UEID(*o.InstanceBytes).String()
+			ueid, err := comid.UEIDFromBytes(*o.InstanceBytes)
+			if err != nil {
+				return nil, fmt.Errorf("instance: %w", err)
+			}
+			val = ueid.String()
 		default:
 			val = hex.EncodeToString(*o.InstanceBytes)
 		}
