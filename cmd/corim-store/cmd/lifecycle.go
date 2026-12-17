@@ -135,7 +135,7 @@ func moduleTagsSetActive(store *store.Store, ids []int64, value bool) error {
 		} else if err == sql.ErrNoRows || len(keyTripleIDs) == 0 {
 			noKeyTriples = true
 		} else {
-			if err := keyTriplesSetActive(store, keyTripleIDs, true); err != nil {
+			if err := keyTriplesSetActive(store, keyTripleIDs, value); err != nil {
 				return err
 			}
 		}
@@ -147,7 +147,7 @@ func moduleTagsSetActive(store *store.Store, ids []int64, value bool) error {
 			Model(&valueTripleIDs).
 			TableExpr("value_triples as vt").
 			Column("id").
-			Where("vt.module_id = ?", id).
+			Where("vt.owner_id = ? AND vt.owner_type = ?", id, "module").
 			Scan(store.Ctx)
 
 		if err != nil && err != sql.ErrNoRows { // nolint:gocritic
@@ -155,7 +155,7 @@ func moduleTagsSetActive(store *store.Store, ids []int64, value bool) error {
 		} else if err == sql.ErrNoRows || len(valueTripleIDs) == 0 {
 			noValueTriples = true
 		} else {
-			if err := valueTriplesSetActive(store, valueTripleIDs, true); err != nil {
+			if err := valueTriplesSetActive(store, valueTripleIDs, value); err != nil {
 				return err
 			}
 		}
