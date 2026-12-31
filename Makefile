@@ -2,16 +2,10 @@ GIT ?= git
 GO ?= go
 GOFMT ?= gofmt
 
-GOLINT_ARGS ?= run --build-tags test --timeout=3m -E dupl -E gocritic -E staticcheck -E prealloc
-
 TOPDIR := $(realpath $(dir $(lastword $(MAKEFILE_LIST))))
 
 GIT_HASH = $(shell $(GIT) rev-parse --revs-only --short HEAD 2>/dev/null)
 BUILD_ARGS = -ldflags "-X github.com/veraison/corim-store/pkg/build.Build=$(GIT_HASH)"
-
-GOLINT_VERSION = v1.64.8
-GOLINT = $(TOPDIR)/tools-bin/golangci-lint
-GOLINT_STAMP = $(TOPDIR)/tools-bin/golangci-lint-$(GOLINT_VERSION).stamp
 
 GOIGNORECOV_VERSION = v0.6.2
 GOIGNORECOV = $(TOPDIR)/tools-bin/go-ignore-cov
@@ -50,23 +44,16 @@ integ-test:
 fmt format gofmt: */*/*.go */*/*/*.go
 	$(GOFMT) -w */*/*.go */*/*/*.go
 
-$(GOLINT): $(GOLINT_STAMP)
-
-$(GOLINT_STAMP):
-	mkdir -p $(dir $(GOLINT))
-	touch $(GOLINT_STAMP)
-	GOBIN=$(dir $(GOLINT)) $(GO) install github.com/golangci/golangci-lint/cmd/golangci-lint@$(GOLINT_VERSION)
-
 $(GOIGNORECOV): $(GOIGNORECOV_STAMP)
 
 $(GOIGNORECOV_STAMP):
-	mkdir -p $(dir $(GOLINT))
+	mkdir -p $(dir $(GOIGNORECOV))
 	touch $(GOIGNORECOV_STAMP)
 	GOBIN=$(dir $(GOIGNORECOV)) $(GO) install github.com/MatthiasWerning/go-ignore-cov@$(GOIGNORECOV_VERSION)
 
-.PHONY: lint
-lint: $(GOLINT)
-	$(GOLINT) $(GOLINT_ARGS)
+# the default (.) only lints the root package
+GOMODS := ./...
+include mk/lint.mk
 
 .PHONY: cover coverage
 cover coverage coverage.out: $(GOIGNORECOV)
@@ -80,7 +67,7 @@ cover-report coverage-report report: coverage.out
 
 .PHONY: presubmit
 presubmit:
-	@$(MAKE) -s test && $(MAKE) -s lint && $(MAKE) -s coverage && $(MAKE) -s format
+	@$(MAKE) -s format && $(MAKE) -s test && $(MAKE) -s lint && $(MAKE) -s coverage
 	@if ! $(GIT) diff-index --quiet HEAD --; then \
 		echo -e "\033[1;31mUNCOMMITED CHANGES!\033[0m"; \
 		exit 2; \

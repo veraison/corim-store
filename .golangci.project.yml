@@ -1,0 +1,27 @@
+# Project specific: the tests are only built with the test tag.
+run:
+  build-tags:
+    - test
+
+# TODO: existing issues silenced for now; to be refactored later.
+linters:
+  settings:
+    dupl:
+      threshold: 150 # golangci-lint default, as used before
+    gosec:
+      excludes:
+        - G115 # integer overflow conversion
+        - G306 # WriteFile permissions
+        - G401 # weak crypto (md5)
+        - G501 # blocklisted import crypto/md5
+        - G703 # path traversal via taint analysis
+    gocritic:
+      disabled-checks:
+        - deferInLoop
+        - rangeValCopy
+  exclusions:
+    rules:
+      - path: \.go$
+        linters:
+          - goconst
+          - gocyclo

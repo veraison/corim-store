@@ -1,36 +1,38 @@
-# GitHub Actions - CI for Go to build & test.  See ci-go-cover.yml and linters.yml for code coverage and linters.
-# Taken from: https://github.com/fxamacker/cbor/workflows/ci.yml (thanks!)
+# Integration tests against real database servers (docker).
 name: integration-tests
-on: [push, pull_request]
-jobs:
 
-  # Test on various OS with specified Go version.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref_name != github.event.repository.default_branch }}
+
+# Run on push, and on pull requests only from forks (internal branches are
+# already tested by the push event).
+jobs:
   tests:
-    name: ubuntu-latest
+    name: integration tests
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
-    - uses: actions/setup-go@v5
-      with:
-        go-version: "1.26"
-    - name: Install jq
-      run:
-        sudo apt-get install --yes jq
-    - name: Install Docker
-      run: |
-        curl -fsSL https://get.docker.com | sh
-        sudo usermod -aG docker $USER
-        sudo systemctl restart docker
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
-    - name: Checkout code
-      uses: actions/checkout@v2
-      with:
-        fetch-depth: 1
-    - name: Build project
-      run: make
-    - name: Run unit tests
-      run: |
-        make test-dbms
-    - name: Run integration tests
-      run: |
-        make integ-test
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build project
+        run: make
+      - name: Run unit tests
+        run: make test-dbms
+      - name: Run integration tests
+        run: make integ-test
