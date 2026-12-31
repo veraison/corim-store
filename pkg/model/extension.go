@@ -135,7 +135,7 @@ func CoMIDExtensionsToCoRIM(origin []*ExtensionValue) (comid.Extensions, error) 
 		case reflect.Int32:
 			val = int32(origVal.ValueInt)
 		case reflect.Int64:
-			val = int64(origVal.ValueInt)
+			val = origVal.ValueInt
 		case reflect.Uint:
 			val = uint(origVal.ValueInt)
 		case reflect.Uint8:
@@ -169,7 +169,7 @@ func CoMIDExtensionsToCoRIM(origin []*ExtensionValue) (comid.Extensions, error) 
 		fields = append(fields, reflect.StructField{
 			Name: origVal.FieldName,
 			Type: reflect.TypeOf(val),
-			Tag: reflect.StructTag(fmt.Sprintf("cbor:\"%s\" json:\"%s\"",
+			Tag: reflect.StructTag(fmt.Sprintf("cbor:%q json:%q",
 				origVal.CBORTag, origVal.JSONTag)),
 		})
 

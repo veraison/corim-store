@@ -850,7 +850,7 @@ func (o *Measurement) Delete(ctx context.Context, db bun.IDB) error { // nolint:
 	return err
 }
 
-func mkeyToModel(mkey *comid.Mkey) (string, []byte, error) {
+func mkeyToModel(mkey *comid.Mkey) (keyType string, keyBytes []byte, err error) {
 	mkeyType := mkey.Type()
 	var mkeyBytes []byte
 

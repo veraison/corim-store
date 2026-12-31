@@ -43,26 +43,26 @@ func Open(ctx context.Context, cfg *Config) (*Store, error) {
 		return nil, err
 	}
 
-	db, err := db.Open(cfg.DB())
+	bunDB, err := db.Open(cfg.DB())
 	if err != nil {
 		return nil, err
 	}
 
-	return &Store{Ctx: ctx, cfg: cfg, DB: db}, nil
+	return &Store{Ctx: ctx, cfg: cfg, DB: bunDB}, nil
 }
 
 // OpenWithDB opens a store using an existing bun.DB and specified config options.
-func OpenWithDB(ctx context.Context, db *bun.DB, options ...ConfigOption) (*Store, error) {
-	cfg := NewConfig(db.Dialect().Name().String(), "<USING EXISTING DB>").WithOptions(options...)
-	return &Store{Ctx: ctx, cfg: cfg, DB: db}, nil
+func OpenWithDB(ctx context.Context, bunDB *bun.DB, options ...ConfigOption) (*Store, error) {
+	cfg := NewConfig(bunDB.Dialect().Name().String(), "<USING EXISTING DB>").WithOptions(options...)
+	return &Store{Ctx: ctx, cfg: cfg, DB: bunDB}, nil
 }
 
 // Close the Store. If the Store has a database connection (rather than a
 // transaction), the database connection will be closed as well.
 func (o *Store) Close() error {
-	db, ok := o.DB.(*bun.DB)
+	bunDB, ok := o.DB.(*bun.DB)
 	if ok {
-		return db.Close()
+		return bunDB.Close()
 	}
 
 	return nil
@@ -94,12 +94,12 @@ func (o *Store) Tx() *bun.Tx {
 
 // Init inializes a new database with the store's tables
 func (o *Store) Init() error {
-	db, ok := o.DB.(*bun.DB)
+	bunDB, ok := o.DB.(*bun.DB)
 	if !ok {
 		return errors.New("cannot Init via transaction")
 	}
 
-	migrator := migrate.NewMigrator(db, migrations.Migrations)
+	migrator := migrate.NewMigrator(bunDB, migrations.Migrations)
 
 	if err := migrator.Init(o.Ctx); err != nil {
 		return err
@@ -111,12 +111,12 @@ func (o *Store) Init() error {
 // Migrate upates the tables in the associated database to be compatible with this store.
 // (note: there is no need to run this after invoking Store.Init().)
 func (o *Store) Migrate() error {
-	db, ok := o.DB.(*bun.DB)
+	bunDB, ok := o.DB.(*bun.DB)
 	if !ok {
 		return errors.New("cannot Migrate via transaction")
 	}
 
-	migrator := migrate.NewMigrator(db, migrations.Migrations)
+	migrator := migrate.NewMigrator(bunDB, migrations.Migrations)
 
 	if err := migrator.Lock(o.Ctx); err != nil {
 		return err
@@ -145,7 +145,7 @@ func (o *Store) VerifyAndAddBytes(buf []byte, keys util.KeyStore, label string, 
 		return err
 	}
 
-	if err = signed.Verify(key.PublicKey()); err != nil {
+	if err := signed.Verify(key.PublicKey()); err != nil {
 		return err
 	}
 
@@ -453,7 +453,7 @@ func (o *Store) QueryManifestEntries(query Query[*model.ManifestEntry]) ([]*mode
 
 // QueryManifestModels returns Manifest models that match the provided query.
 // If the query is empty or is nil, all Manifest's in the Store are returned.
-// The returned Manifest models are fully populated, incuding their contained
+// The returned Manifest models are fully populated, including their contained
 // structures such as ModuleTag's (contrast with QueryManifestEntries above).
 func (o *Store) QueryManifestModels(query Query[*model.ManifestEntry]) ([]*model.Manifest, error) {
 	entries, err := o.QueryManifestEntries(query)
@@ -511,7 +511,7 @@ func (o *Store) QueryModuleTagEntries(query Query[*model.ModuleTagEntry]) ([]*mo
 
 // QueryModuleTagModels returns ModuleTag models that match the provided query.
 // If the query is empty or is nil, all ModuleTag's in the Store are returned.
-// The returned ModuleTag models are fully populated, incuding their contained
+// The returned ModuleTag models are fully populated, including their contained
 // structures such as ValueTriple's (contrast with QueryModuleTagEntries above).
 func (o *Store) QueryModuleTagModels(query Query[*model.ModuleTagEntry]) ([]*model.ModuleTag, error) {
 	entries, err := o.QueryModuleTagEntries(query)
@@ -1266,12 +1266,12 @@ func (o *Store) SetDomainMembershipTriplesActive(
 // Clear removes all data from store (effectively truncating the tables
 // containing CoRIM/CoMID data).
 func (o *Store) Clear() error {
-	db, ok := o.DB.(*bun.DB)
+	bunDB, ok := o.DB.(*bun.DB)
 	if !ok {
 		return errors.New("cannot Clear via transaction")
 	}
 
-	return model.ResetModels(o.Ctx, db)
+	return model.ResetModels(o.Ctx, bunDB)
 }
 
 // StringAggregatorExpr returns an expression using a dialect-specific

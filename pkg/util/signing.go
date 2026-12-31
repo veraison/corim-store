@@ -271,18 +271,18 @@ func (o *X5ChainKeyStore) AddCertFromBytes(bytes []byte) error {
 // AddCertFromPEMPath parses a certificate from the file at the specified path
 // and adds it to its root certs.
 func (o *X5ChainKeyStore) AddCertFromPEMPath(path string) error {
-	pem, err := os.ReadFile(path)
+	pemBytes, err := os.ReadFile(path)
 	if err != nil {
 		return err
 	}
 
-	return o.AddCertFromPEMBytes(pem)
+	return o.AddCertFromPEMBytes(pemBytes)
 }
 
 // AddCertFromPEMBytes parses a certificate from the specified buffer and adds
 // it to its root certs.
-func (o *X5ChainKeyStore) AddCertFromPEMBytes(pem []byte) error {
-	if !o.rootCerts.AppendCertsFromPEM(pem) {
+func (o *X5ChainKeyStore) AddCertFromPEMBytes(pemBytes []byte) error {
+	if !o.rootCerts.AppendCertsFromPEM(pemBytes) {
 		return ErrBadCert
 	}
 

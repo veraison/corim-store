@@ -25,7 +25,7 @@ type ModuleTag struct {
 
 	Entities []*Entity `bun:"rel:has-many,join:id=owner_id,join:type=owner_type,polymorphic:module_tag"`
 
-	ValueTriples                        []*ValueTriple                        `bun:"rel:has-many,join:id=owner_id,join:type=owner_type,polymorphic:module_tag"`
+	ValueTriples                        []*ValueTriple                        `bun:"rel:has-many,join:id=owner_id,join:type=owner_type,polymorphic:module_tag"` //nolint:lll // struct tag cannot be wrapped
 	KeyTriples                          []*KeyTriple                          `bun:"rel:has-many,join:id=module_id"`
 	ConditionalEndorsementTriples       []*ConditionalEndorsementTriple       `bun:"rel:has-many,join:id=module_id"`
 	ConditionalEndorsementSeriesTriples []*ConditionalEndorsementSeriesTriple `bun:"rel:has-many,join:id=module_id"`
@@ -546,7 +546,7 @@ func (o *ModuleTag) Delete(ctx context.Context, db bun.IDB) error { // nolint:du
 }
 
 func (o *ModuleTag) Validate() error {
-	if len(o.TagIDType) == 0 || len(o.TagID) == 0 {
+	if len(o.TagIDType) == 0 || o.TagID == "" {
 		return errors.New("tag ID not set (both type and value must be set)")
 	}
 

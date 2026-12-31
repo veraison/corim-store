@@ -112,12 +112,12 @@ func (o *CoSERVService) runEnvironmentQuery(
 		for i, entry := range tripleEntries {
 			updateExpiry(&expiry, entry.NotAfter)
 
-			model, err := entry.ToTriple(o.Store.Ctx, o.Store.DB)
+			tripleModel, err := entry.ToTriple(o.Store.Ctx, o.Store.DB)
 			if err != nil {
 				return nil, nil, fmt.Errorf("value triple with ID %d: %w", entry.TripleDbID, err)
 			}
 
-			triple, err := model.ToCoRIM()
+			triple, err := tripleModel.ToCoRIM()
 			if err != nil {
 				return nil, nil, fmt.Errorf("value triple with ID %d: %w", entry.TripleDbID, err)
 			}
@@ -170,12 +170,12 @@ func (o *CoSERVService) runEnvironmentQuery(
 		for i, entry := range tripleEntries {
 			updateExpiry(&expiry, entry.NotAfter)
 
-			model, err := entry.ToTriple(o.Store.Ctx, o.Store.DB)
+			tripleModel, err := entry.ToTriple(o.Store.Ctx, o.Store.DB)
 			if err != nil {
 				return nil, nil, fmt.Errorf("value triple with ID %d: %w", entry.TripleDbID, err)
 			}
 
-			triple, err := model.ToCoRIM()
+			triple, err := tripleModel.ToCoRIM()
 			if err != nil {
 				return nil, nil, fmt.Errorf("value triple with ID %d: %w", entry.TripleDbID, err)
 			}
@@ -197,13 +197,13 @@ func (o *CoSERVService) runEnvironmentQuery(
 		for i, entry := range condTripleEntries {
 			updateExpiry(&expiry, entry.NotAfter)
 
-			model, err := entry.ToTriple(o.Store.Ctx, o.Store.DB)
+			tripleModel, err := entry.ToTriple(o.Store.Ctx, o.Store.DB)
 			if err != nil {
 				return nil, nil, fmt.Errorf("conditional endorsement triple with ID %d: %w",
 					entry.TripleDbID, err)
 			}
 
-			triple, err := model.ToCoRIM()
+			triple, err := tripleModel.ToCoRIM()
 			if err != nil {
 				return nil, nil, fmt.Errorf("conditional endorsement triple with ID %d: %w",
 					entry.TripleDbID, err)
@@ -239,12 +239,12 @@ func (o *CoSERVService) runEnvironmentQuery(
 		for i, entry := range tripleEntries {
 			updateExpiry(&expiry, entry.NotAfter)
 
-			model, err := entry.ToTriple(o.Store.Ctx, o.Store.DB)
+			tripleModel, err := entry.ToTriple(o.Store.Ctx, o.Store.DB)
 			if err != nil {
 				return nil, nil, fmt.Errorf("key triple with ID %d: %w", entry.TripleDbID, err)
 			}
 
-			triple, err := model.ToCoRIM()
+			triple, err := tripleModel.ToCoRIM()
 			if err != nil {
 				return nil, nil, fmt.Errorf("key triple with ID %d: %w", entry.TripleDbID, err)
 			}

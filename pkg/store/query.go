@@ -2215,13 +2215,13 @@ func (o *StatefulEnvironmentQuery) Run(ctx context.Context, db bun.IDB) ([]*mode
 			return nil, fmt.Errorf("measurements: %w", err)
 		}
 
-		o.modelQuery.saveIDs()
-		o.modelQuery.ids = ids
+		o.saveIDs()
+		o.ids = ids
 	}
 
 	ret, err := runQuery(ctx, db, o)
 	o.restoreEnvIDs()
-	o.modelQuery.restoreIDs()
+	o.restoreIDs()
 	return ret, err
 }
 
@@ -2344,25 +2344,25 @@ func (o *EndorsementQuery) Run(ctx context.Context, db bun.IDB) ([]*model.ValueT
 	if !o.MeasurementGroup().IsEmpty() {
 
 		o.MeasurementGroup().ForEach(func(q *MeasurementQuery) {
-			q.OwnerID(o.modelQuery.ids...)
+			q.OwnerID(o.ids...)
 		})
 
 		ids, err := o.MeasurementGroup().RunOwnerConjunction(ctx, db)
 
 		o.MeasurementGroup().ForEach(func(q *MeasurementQuery) {
-			q.ownedQuery.ownerIDs = nil
+			q.ownerIDs = nil
 		})
 
 		if err != nil {
 			return nil, fmt.Errorf("measurements: %w", err)
 		}
 
-		o.modelQuery.saveIDs()
-		o.modelQuery.ids = ids
+		o.saveIDs()
+		o.ids = ids
 	}
 
 	ret, err := runQuery(ctx, db, o)
-	o.modelQuery.restoreIDs()
+	o.restoreIDs()
 	o.restoreEnvIDs()
 	return ret, err
 }
@@ -2599,7 +2599,7 @@ func (o *ConditionalEndorsementTripleQuery) UpdateSelectQuery(query *bun.SelectQ
 	}
 }
 
-func (o *ConditionalEndorsementTripleQuery) Run(
+func (o *ConditionalEndorsementTripleQuery) Run( // nolint:dupl
 	ctx context.Context,
 	db bun.IDB,
 ) ([]*model.ConditionalEndorsementTripleEntry, error) {
@@ -2631,7 +2631,7 @@ func (o *ConditionalEndorsementTripleQuery) Run(
 		tripleIDs, err := o.EndorsementGroup().RunOwnerConjunction(ctx, db)
 
 		o.EndorsementGroup().ForEach(func(q *EndorsementQuery) {
-			q.ownedQuery.ownerIDs = nil
+			q.ownerIDs = nil
 		})
 
 		if err != nil {
@@ -2742,7 +2742,7 @@ func (o *ConditionalEndorsementSeriesRecordQuery) UpdateSelectQuery(
 	addOrGroupWhereClause("triple_id", o.tripleIDs, false, query, dialect)
 }
 
-func (o *ConditionalEndorsementSeriesRecordQuery) Run(
+func (o *ConditionalEndorsementSeriesRecordQuery) Run( // nolint:dupl
 	ctx context.Context,
 	db bun.IDB,
 ) ([]*model.ConditionalEndorsementSeriesRecord, error) {
@@ -2754,15 +2754,15 @@ func (o *ConditionalEndorsementSeriesRecordQuery) Run(
 		ids, err := o.SelectionGroup().RunOwnerConjunction(ctx, db)
 
 		o.SelectionGroup().ForEach(func(q *MeasurementQuery) {
-			q.ownedQuery.ownerIDs = nil
+			q.ownerIDs = nil
 		})
 
 		if err != nil {
 			return nil, fmt.Errorf("selection: %w", err)
 		}
 
-		o.modelQuery.saveIDs()
-		o.modelQuery.ids = ids
+		o.saveIDs()
+		o.ids = ids
 
 	}
 
@@ -2774,21 +2774,21 @@ func (o *ConditionalEndorsementSeriesRecordQuery) Run(
 		ids, err := o.AdditionGroup().RunOwnerConjunction(ctx, db)
 
 		o.AdditionGroup().ForEach(func(q *MeasurementQuery) {
-			q.ownedQuery.ownerIDs = nil
+			q.ownerIDs = nil
 		})
 
 		if err != nil {
-			o.modelQuery.restoreIDs()
+			o.restoreIDs()
 			return nil, fmt.Errorf("addition: %w", err)
 		}
 
-		o.modelQuery.saveIDs()
-		o.modelQuery.ids = ids
+		o.saveIDs()
+		o.ids = ids
 
 	}
 
 	ret, err := runQuery(ctx, db, o)
-	o.modelQuery.restoreIDs()
+	o.restoreIDs()
 	return ret, err
 }
 

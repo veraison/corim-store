@@ -60,7 +60,7 @@ type OwnedModel interface {
 
 // ParseSWIDTagID convets a swid.TagID into a string representation of its
 // value and a TagIDType indicting the value's type.
-func ParseSWIDTagID(tag swid.TagID) (TagIDType, string) {
+func ParseSWIDTagID(tag swid.TagID) (idType TagIDType, value string) {
 	tagID := tag.String()
 
 	// swid.TagID does not expose the underlying type in any way, but we

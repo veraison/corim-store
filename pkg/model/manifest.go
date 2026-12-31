@@ -339,7 +339,7 @@ func (o *Manifest) Delete(ctx context.Context, db bun.IDB) error {
 }
 
 func (o *Manifest) Validate() error {
-	if len(o.ManifestIDType) == 0 || len(o.ManifestID) == 0 {
+	if len(o.ManifestIDType) == 0 || o.ManifestID == "" {
 		return errors.New("manifest ID not set (both type and value must be set)")
 	}
 
