@@ -14,8 +14,7 @@ func DomainEntriesFromCoRIM(origin []comid.Environment) ([]*DomainEntry, error) 
 
 	for i, origEnv := range origin {
 		env, err := NewEnvironmentFromCoRIM(&origEnv)
-		if err != nil {
-			// coverage:ignore
+		if err != nil { // coverage-ignore
 			return nil, fmt.Errorf("entry[%d]: %w", i, err)
 		}
 
@@ -30,8 +29,7 @@ func DomainEntriesToCoRIM(origin []*DomainEntry) ([]comid.Environment, error) {
 
 	for i, entry := range origin {
 		env, err := entry.Environment.ToCoRIM()
-		if err != nil {
-			// coverage:ignore
+		if err != nil { // coverage-ignore
 			return nil, fmt.Errorf("entry[%d]: %w", i, err)
 		}
 
@@ -223,14 +221,12 @@ func (o DomainMembershipTriple) OwnerName() string {
 
 func (o *DomainMembershipTriple) FromCoRIM(origin *comid.DomainMembershipTriple) error {
 	env, err := NewEnvironmentFromCoRIM(&origin.DomainID)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return fmt.Errorf("domain ID: %w", err)
 	}
 
 	entries, err := DomainEntriesFromCoRIM(origin.Members)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return fmt.Errorf("members: %w", err)
 	}
 
@@ -244,15 +240,13 @@ func (o *DomainMembershipTriple) ToCoRIM() (*comid.DomainMembershipTriple, error
 	var ret comid.DomainMembershipTriple
 
 	env, err := o.DomainID.ToCoRIM()
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, fmt.Errorf("environment: %w", err)
 	}
 	ret.DomainID = *env
 
 	ret.Members, err = DomainEntriesToCoRIM(o.Members)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, fmt.Errorf("members: %w", err)
 	}
 
@@ -286,14 +280,12 @@ func (o *DomainMembershipTriple) Insert(ctx context.Context, db bun.IDB) error {
 		return err
 	}
 
-	if err := o.DomainID.Insert(ctx, db); err != nil {
-		// coverage:ignore
+	if err := o.DomainID.Insert(ctx, db); err != nil { // coverage-ignore
 		return err
 	}
 	o.EnvironmentID = o.DomainID.ID
 
-	if _, err := db.NewInsert().Model(o).Exec(ctx); err != nil {
-		// coverage:ignore
+	if _, err := db.NewInsert().Model(o).Exec(ctx); err != nil { // coverage-ignore
 		return err
 	}
 
@@ -301,8 +293,7 @@ func (o *DomainMembershipTriple) Insert(ctx context.Context, db bun.IDB) error {
 		entry.OwnerID = o.ID
 		entry.OwnerType = "domain_membership_triple"
 
-		if err := entry.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := entry.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("member[%d]: %w", i, err)
 		}
 	}
@@ -327,8 +318,7 @@ func (o *DomainMembershipTriple) Select(ctx context.Context, db bun.IDB) error {
 	}
 
 	for i, entry := range o.Members {
-		if err := entry.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := entry.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("member[%d]: %w", i, err)
 		}
 	}
@@ -342,20 +332,17 @@ func (o *DomainMembershipTriple) Delete(ctx context.Context, db bun.IDB) error {
 	}
 
 	for i, entry := range o.Members {
-		if err := entry.Delete(ctx, db); err != nil {
-			// coverage:ignore
+		if err := entry.Delete(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("member[%d]: %w", i, err)
 		}
 	}
 
-	if _, err := db.NewDelete().Model(o).WherePK().Exec(ctx); err != nil {
-		// coverage:ignore
+	if _, err := db.NewDelete().Model(o).WherePK().Exec(ctx); err != nil { // coverage-ignore
 		return err
 	}
 
 	if o.DomainID != nil {
-		if err := o.DomainID.DeleteIfOrphaned(ctx, db); err != nil {
-			// coverage:ignore
+		if err := o.DomainID.DeleteIfOrphaned(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("domain ID: %w", err)
 		}
 	}
@@ -372,8 +359,7 @@ func TrustDependencyTriplesFromCoRIM(origin *comid.TrustDependencyTriples) ([]*T
 
 	for i, originTriple := range *origin {
 		triple, err := NewTrustDependencyTripleFromCoRIM(&originTriple)
-		if err != nil {
-			// coverage:ignore
+		if err != nil { // coverage-ignore
 			return nil, fmt.Errorf("trust dependency triple[%d]: %w", i, err)
 		}
 
@@ -420,8 +406,7 @@ type TrustDependencyTriple struct {
 func NewTrustDependencyTripleFromCoRIM(origin *comid.TrustDependencyTriple) (*TrustDependencyTriple, error) {
 	var ret TrustDependencyTriple
 
-	if err := ret.FromCoRIM(origin); err != nil {
-		// coverage:ignore
+	if err := ret.FromCoRIM(origin); err != nil { // coverage-ignore
 		return nil, err
 	}
 
@@ -460,14 +445,12 @@ func (o TrustDependencyTriple) OwnerName() string {
 
 func (o *TrustDependencyTriple) FromCoRIM(origin *comid.TrustDependencyTriple) error {
 	env, err := NewEnvironmentFromCoRIM(&origin.DomainID)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return fmt.Errorf("domain ID: %w", err)
 	}
 
 	entries, err := DomainEntriesFromCoRIM(origin.Trustees)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return fmt.Errorf("trustees: %w", err)
 	}
 
@@ -481,15 +464,13 @@ func (o *TrustDependencyTriple) ToCoRIM() (*comid.TrustDependencyTriple, error) 
 	var ret comid.TrustDependencyTriple
 
 	env, err := o.DomainID.ToCoRIM()
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, fmt.Errorf("environment: %w", err)
 	}
 	ret.DomainID = *env
 
 	ret.Trustees, err = DomainEntriesToCoRIM(o.Trustees)
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, fmt.Errorf("trustees: %w", err)
 	}
 
@@ -523,14 +504,12 @@ func (o *TrustDependencyTriple) Insert(ctx context.Context, db bun.IDB) error {
 		return err
 	}
 
-	if err := o.DomainID.Insert(ctx, db); err != nil {
-		// coverage:ignore
+	if err := o.DomainID.Insert(ctx, db); err != nil { // coverage-ignore
 		return err
 	}
 	o.EnvironmentID = o.DomainID.ID
 
-	if _, err := db.NewInsert().Model(o).Exec(ctx); err != nil {
-		// coverage:ignore
+	if _, err := db.NewInsert().Model(o).Exec(ctx); err != nil { // coverage-ignore
 		return err
 	}
 
@@ -538,8 +517,7 @@ func (o *TrustDependencyTriple) Insert(ctx context.Context, db bun.IDB) error {
 		entry.OwnerID = o.ID
 		entry.OwnerType = "trust_dependency_triple"
 
-		if err := entry.Insert(ctx, db); err != nil {
-			// coverage:ignore
+		if err := entry.Insert(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("trustee[%d]: %w", i, err)
 		}
 	}
@@ -564,8 +542,7 @@ func (o *TrustDependencyTriple) Select(ctx context.Context, db bun.IDB) error {
 	}
 
 	for i, entry := range o.Trustees {
-		if err := entry.Select(ctx, db); err != nil {
-			// coverage:ignore
+		if err := entry.Select(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("trustee[%d]: %w", i, err)
 		}
 	}
@@ -584,14 +561,12 @@ func (o *TrustDependencyTriple) Delete(ctx context.Context, db bun.IDB) error {
 		}
 	}
 
-	if _, err := db.NewDelete().Model(o).WherePK().Exec(ctx); err != nil {
-		// coverage:ignore
+	if _, err := db.NewDelete().Model(o).WherePK().Exec(ctx); err != nil { // coverage-ignore
 		return err
 	}
 
 	if o.DomainID != nil {
-		if err := o.DomainID.DeleteIfOrphaned(ctx, db); err != nil {
-			// coverage:ignore
+		if err := o.DomainID.DeleteIfOrphaned(ctx, db); err != nil { // coverage-ignore
 			return fmt.Errorf("domain ID: %w", err)
 		}
 	}

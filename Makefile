@@ -2,20 +2,10 @@ GIT ?= git
 GO ?= go
 GOFMT ?= gofmt
 
-GOLINT_ARGS ?= run --build-tags test --timeout=3m -E dupl -E gocritic -E staticcheck -E prealloc
-
 TOPDIR := $(realpath $(dir $(lastword $(MAKEFILE_LIST))))
 
 GIT_HASH = $(shell $(GIT) rev-parse --revs-only --short HEAD 2>/dev/null)
 BUILD_ARGS = -ldflags "-X github.com/veraison/corim-store/pkg/build.Build=$(GIT_HASH)"
-
-GOLINT_VERSION = v1.64.8
-GOLINT = $(TOPDIR)/tools-bin/golangci-lint
-GOLINT_STAMP = $(TOPDIR)/tools-bin/golangci-lint-$(GOLINT_VERSION).stamp
-
-GOIGNORECOV_VERSION = v0.6.2
-GOIGNORECOV = $(TOPDIR)/tools-bin/go-ignore-cov
-GOIGNORECOV_STAMP = $(TOPDIR)/tools-bin/go-ignore-cov-$(GOIGNORECOV_VERSION).stamp
 
 export TEST_DB_FILE
 
@@ -50,37 +40,21 @@ integ-test:
 fmt format gofmt: */*/*.go */*/*/*.go
 	$(GOFMT) -w */*/*.go */*/*/*.go
 
-$(GOLINT): $(GOLINT_STAMP)
+# the default (.) only lints the root package
+GOMODS := ./...
+include mk/lint.mk
 
-$(GOLINT_STAMP):
-	mkdir -p $(dir $(GOLINT))
-	touch $(GOLINT_STAMP)
-	GOBIN=$(dir $(GOLINT)) $(GO) install github.com/golangci/golangci-lint/cmd/golangci-lint@$(GOLINT_VERSION)
+GOTEST_COVER_ARGS := -tags=test
 
-$(GOIGNORECOV): $(GOIGNORECOV_STAMP)
-
-$(GOIGNORECOV_STAMP):
-	mkdir -p $(dir $(GOLINT))
-	touch $(GOIGNORECOV_STAMP)
-	GOBIN=$(dir $(GOIGNORECOV)) $(GO) install github.com/MatthiasWerning/go-ignore-cov@$(GOIGNORECOV_VERSION)
-
-.PHONY: lint
-lint: $(GOLINT)
-	$(GOLINT) $(GOLINT_ARGS)
-
-.PHONY: cover coverage
-cover coverage coverage.out: $(GOIGNORECOV)
-	@$(GO) test -tags=test $(TOPDIR)/... -coverprofile=$(TOPDIR)/coverage.out 1>/dev/null
-	@$(GOIGNORECOV) --file $(TOPDIR)/coverage.out
-	@$(TOPDIR)/scripts/show-coverage.py $(TOPDIR)/coverage.out
+include mk/cover.mk
 
 .PHONY: cover-report coverage-report report
-cover-report coverage-report report: coverage.out
-	$(GO) tool cover -html=coverage.out
+cover-report coverage-report report: coverage
+	$(GO) tool cover -html=$(TOPDIR)/cover.out
 
 .PHONY: presubmit
 presubmit:
-	@$(MAKE) -s test && $(MAKE) -s lint && $(MAKE) -s coverage && $(MAKE) -s format
+	@$(MAKE) -s format && $(MAKE) -s test && $(MAKE) -s lint && $(MAKE) -s coverage
 	@if ! $(GIT) diff-index --quiet HEAD --; then \
 		echo -e "\033[1;31mUNCOMMITED CHANGES!\033[0m"; \
 		exit 2; \
@@ -113,10 +87,8 @@ Targets:
     fmt, format, gofmt:
         Run gofmt -w on Go sourcefiles, fixing any formatting issues.
     cover, coverage:
-        Report overall test coverage percentage and generate coverage.out. You
-        can specify a space-separated list of packages for which coverage will
-        not be checked by setting IGNORE_COVERAGE. You can specify alternative
-        threshold by setting COVERAGE_THRESHOLD.
+        Report test coverage and generate cover.out. Thresholds and excluded
+        paths are set in .testcoverage.yml.
     cover-report, coverage-report, report:
         Open a detailed HTML coverage report in default browser.
     presubmit:

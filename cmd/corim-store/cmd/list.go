@@ -85,7 +85,7 @@ func runListCommand(cmd *cobra.Command, args []string) error {
 	return nil
 }
 
-func listManifests(store *storemod.Store, flags *pflag.FlagSet) ([]any, [][]any, error) {
+func listManifests(store *storemod.Store, flags *pflag.FlagSet) (header []any, data [][]any, err error) {
 	query, err := BuildManifestQuery(flags)
 	if err != nil {
 		return nil, nil, err
@@ -120,7 +120,7 @@ func listManifests(store *storemod.Store, flags *pflag.FlagSet) ([]any, [][]any,
 	return columns, rows, nil
 }
 
-func listModuleTags(store *storemod.Store, flags *pflag.FlagSet) ([]any, [][]any, error) {
+func listModuleTags(store *storemod.Store, flags *pflag.FlagSet) (header []any, data [][]any, err error) {
 	query, err := BuildModuleTagQuery(flags)
 	if err != nil {
 		return nil, nil, err
@@ -157,7 +157,7 @@ func listModuleTags(store *storemod.Store, flags *pflag.FlagSet) ([]any, [][]any
 	return columns, rows, nil
 }
 
-func listEntities(store *storemod.Store, flags *pflag.FlagSet) ([]any, [][]any, error) {
+func listEntities(store *storemod.Store, flags *pflag.FlagSet) (header []any, data [][]any, err error) {
 	query, err := BuildEntityQuery(flags)
 	if err != nil {
 		return nil, nil, err
@@ -182,7 +182,7 @@ func listEntities(store *storemod.Store, flags *pflag.FlagSet) ([]any, [][]any, 
 	return columns, rows, nil
 }
 
-func listTriples(store *storemod.Store, flags *pflag.FlagSet) ([]any, [][]any, error) {
+func listTriples(store *storemod.Store, flags *pflag.FlagSet) (header []any, data [][]any, err error) {
 	keyQuery, err := BuildKeyTripleQuery(flags)
 	if err != nil {
 		return nil, nil, err
@@ -220,12 +220,12 @@ func listTriples(store *storemod.Store, flags *pflag.FlagSet) ([]any, [][]any, e
 	columns := []any{"id", "active", "label", "source", "type", "environment"}
 	rows := make([][]any, 0, len(valueTriples)+len(keyTriples))
 	for _, entry := range keyTriples {
-		model, err := entry.ToTriple(store.Ctx, store.DB)
+		triple, err := entry.ToTriple(store.Ctx, store.DB)
 		if err != nil {
 			return nil, nil, fmt.Errorf("key triple %d: %w", entry.TripleDbID, err)
 		}
 
-		envText, err := formatEnvironment(model.Environment)
+		envText, err := formatEnvironment(triple.Environment)
 		if err != nil {
 			return nil, nil, fmt.Errorf("environment for key triple %d: %w", entry.TripleDbID, err)
 		}
@@ -241,12 +241,12 @@ func listTriples(store *storemod.Store, flags *pflag.FlagSet) ([]any, [][]any, e
 	}
 
 	for _, entry := range valueTriples {
-		model, err := entry.ToTriple(store.Ctx, store.DB)
+		triple, err := entry.ToTriple(store.Ctx, store.DB)
 		if err != nil {
 			return nil, nil, fmt.Errorf("key triple %d: %w", entry.TripleDbID, err)
 		}
 
-		envText, err := formatEnvironment(model.Environment)
+		envText, err := formatEnvironment(triple.Environment)
 		if err != nil {
 			return nil, nil, fmt.Errorf("environment for key triple %d: %w", entry.TripleDbID, err)
 		}

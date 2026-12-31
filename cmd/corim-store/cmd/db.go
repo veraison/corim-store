@@ -227,7 +227,8 @@ var saveFixturesCmd = &cobra.Command{
 	Args:  cobra.ExactArgs(1),
 
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println(Amber("WARNING") + ": due to issues with the bun fixture encoder, generated fixtures may need to be manually fixed up before they can be used.")
+		fmt.Println(Amber("WARNING") + ": due to issues with the bun fixture encoder, " +
+			"generated fixtures may need to be manually fixed up before they can be used.")
 		db, err := db.Open(cliConfig.DB())
 		CheckErr(err)
 		defer func() { CheckErr(db.Close()) }()
@@ -283,7 +284,7 @@ var tableSelectors = []string{
 	"tokens",
 }
 
-func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any, error) {
+func selectModels(pflags *pflag.FlagSet, idb bun.IDB, ctx context.Context) ([]any, error) {
 	all, err := pflags.GetBool("all")
 	if err != nil {
 		return nil, err
@@ -325,7 +326,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	if all && !flags["no-conditional-endorsement-series-records"] ||
 		flags["conditional-endorsement-series-records"] {
 
-		selected, err := selectModel[model.ConditionalEndorsementSeriesRecord](db, ctx)
+		selected, err := selectModel[model.ConditionalEndorsementSeriesRecord](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting conditional endorsement series triples: %w", err)
 		}
@@ -336,7 +337,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	if all && !flags["no-conditional-endorsement-series-triples"] ||
 		flags["conditional-endorsement-series-triples"] {
 
-		selected, err := selectModel[model.ConditionalEndorsementSeriesTriple](db, ctx)
+		selected, err := selectModel[model.ConditionalEndorsementSeriesTriple](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting conditional endorsement series triples: %w", err)
 		}
@@ -347,7 +348,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	if all && !flags["no-conditional-endorsement-triples"] ||
 		flags["conditional-endorsement-triples"] {
 
-		selected, err := selectModel[model.ConditionalEndorsementTriple](db, ctx)
+		selected, err := selectModel[model.ConditionalEndorsementTriple](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting conditional endorsement triples: %w", err)
 		}
@@ -356,7 +357,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-crypto-keys"] || flags["crypto-keys"] {
-		selected, err := selectModel[model.CryptoKey](db, ctx)
+		selected, err := selectModel[model.CryptoKey](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting crypto keys: %w", err)
 		}
@@ -365,7 +366,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-digests"] || flags["digests"] {
-		selected, err := selectModel[model.Digest](db, ctx)
+		selected, err := selectModel[model.Digest](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting digests: %w", err)
 		}
@@ -374,7 +375,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-trust-dependency-triples"] || flags["trust-dependency-triples"] {
-		selected, err := selectModel[model.TrustDependencyTriple](db, ctx)
+		selected, err := selectModel[model.TrustDependencyTriple](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting domain dependency triples: %w", err)
 		}
@@ -383,7 +384,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-domain-entries"] || flags["domain-entries"] {
-		selected, err := selectModel[model.DomainEntry](db, ctx)
+		selected, err := selectModel[model.DomainEntry](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting domain entries: %w", err)
 		}
@@ -392,7 +393,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-domain-membership-triples"] || flags["domain-membership-triples"] {
-		selected, err := selectModel[model.DomainMembershipTriple](db, ctx)
+		selected, err := selectModel[model.DomainMembershipTriple](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting domain membership triples: %w", err)
 		}
@@ -401,7 +402,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-entities"] || flags["entities"] {
-		selected, err := selectModel[model.Entity](db, ctx)
+		selected, err := selectModel[model.Entity](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting entities: %w", err)
 		}
@@ -410,7 +411,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-environments"] || flags["environments"] {
-		selected, err := selectModel[model.Environment](db, ctx)
+		selected, err := selectModel[model.Environment](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting environments: %w", err)
 		}
@@ -419,7 +420,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-extensions"] || flags["extensions"] {
-		selected, err := selectModel[model.ExtensionValue](db, ctx)
+		selected, err := selectModel[model.ExtensionValue](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting extensions: %w", err)
 		}
@@ -428,7 +429,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-flags"] || flags["flags"] {
-		selected, err := selectModel[model.Flag](db, ctx)
+		selected, err := selectModel[model.Flag](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting flags: %w", err)
 		}
@@ -437,7 +438,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-hrefs"] || flags["hrefs"] {
-		selected, err := selectModel[model.Href](db, ctx)
+		selected, err := selectModel[model.Href](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting hrefs: %w", err)
 		}
@@ -446,7 +447,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-integrity-registers"] || flags["integrity-registers"] {
-		selected, err := selectModel[model.IntegrityRegister](db, ctx)
+		selected, err := selectModel[model.IntegrityRegister](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting integrity registers: %w", err)
 		}
@@ -455,7 +456,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["key-triples"] || flags["key-triples"] {
-		selected, err := selectModel[model.KeyTriple](db, ctx)
+		selected, err := selectModel[model.KeyTriple](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting key triples: %w", err)
 		}
@@ -464,7 +465,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["linked-tags"] || flags["linked-tags"] {
-		selected, err := selectModel[model.LinkedTag](db, ctx)
+		selected, err := selectModel[model.LinkedTag](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting linked tags: %w", err)
 		}
@@ -473,7 +474,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-locators"] || flags["locators"] {
-		selected, err := selectModel[model.Locator](db, ctx)
+		selected, err := selectModel[model.Locator](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting locators: %w", err)
 		}
@@ -482,7 +483,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-manifests"] || flags["manifests"] {
-		selected, err := selectModel[model.Manifest](db, ctx)
+		selected, err := selectModel[model.Manifest](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting manifests: %w", err)
 		}
@@ -491,7 +492,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-measurements"] || flags["measurements"] {
-		selected, err := selectModel[model.Measurement](db, ctx)
+		selected, err := selectModel[model.Measurement](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting measurements: %w", err)
 		}
@@ -500,7 +501,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-measurement-values"] || flags["measurement-values"] {
-		selected, err := selectModel[model.MeasurementValueEntry](db, ctx)
+		selected, err := selectModel[model.MeasurementValueEntry](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting measurement values: %w", err)
 		}
@@ -509,7 +510,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-module-tags"] || flags["module-tags"] {
-		selected, err := selectModel[model.ModuleTag](db, ctx)
+		selected, err := selectModel[model.ModuleTag](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting module tags: %w", err)
 		}
@@ -518,7 +519,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-roles"] || flags["roles"] {
-		selected, err := selectModel[model.RoleEntry](db, ctx)
+		selected, err := selectModel[model.RoleEntry](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting roles: %w", err)
 		}
@@ -527,7 +528,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-stateful-environments"] || flags["stateful-environments"] {
-		selected, err := selectModel[model.StatefulEnvironment](db, ctx)
+		selected, err := selectModel[model.StatefulEnvironment](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting stateful environments: %w", err)
 		}
@@ -536,7 +537,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-value-triples"] || flags["value-triples"] {
-		selected, err := selectModel[model.ValueTriple](db, ctx)
+		selected, err := selectModel[model.ValueTriple](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting value triples: %w", err)
 		}
@@ -545,7 +546,7 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	}
 
 	if all && !flags["no-tokens"] || flags["tokens"] {
-		selected, err := selectModel[model.Token](db, ctx)
+		selected, err := selectModel[model.Token](idb, ctx)
 		if err != nil {
 			return nil, fmt.Errorf("error selecting tokens: %w", err)
 		}
@@ -556,10 +557,10 @@ func selectModels(pflags *pflag.FlagSet, db bun.IDB, ctx context.Context) ([]any
 	return ret, nil
 }
 
-func selectModel[T any](db bun.IDB, ctx context.Context) ([]T, error) {
+func selectModel[T any](idb bun.IDB, ctx context.Context) ([]T, error) {
 	var ret []T
 
-	if err := db.NewSelect().Model(&ret).OrderExpr("id").Scan(ctx); err != nil {
+	if err := idb.NewSelect().Model(&ret).OrderExpr("id").Scan(ctx); err != nil {
 		return nil, err
 	}
 
@@ -584,9 +585,9 @@ func fixUpEncoderOutput(text string) (string, error) {
 	}
 
 	regExps := []regexReplace{
-		{regexp.MustCompile(`- basemodel: \{\}\n      id:`), `- id:`},
-		{regexp.MustCompile(`      \w+: null\n`), ``},
-		{regexp.MustCompile(`      \w+: \[\]\n`), ``},
+		{regexp.MustCompile(`- basemodel: \{\}\n {6}id:`), `- id:`},
+		{regexp.MustCompile(` {6}\w+: null\n`), ``},
+		{regexp.MustCompile(` {6}\w+: \[\]\n`), ``},
 		{regexp.MustCompile(`(?P<name>[a-z]+)bytes:`), `${name}_bytes:`},
 		{regexp.MustCompile(`(?P<name>[a-z]+)idtype:`), `${name}_id_type:`},
 		{regexp.MustCompile(`(?P<name>[a-z]+)type:`), `${name}_type:`},

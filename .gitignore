@@ -1,4 +1,5 @@
 /corim-store
+cover.out
 coverage.out
 store.db
 __debug_bin*

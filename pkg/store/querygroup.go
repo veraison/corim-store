@@ -116,7 +116,7 @@ func NewOwnedModelQueryGroup[M model.OwnedModel, Q Query[M]](ownerName string) *
 	return &OwnedModelQueryGroup[M, Q]{OwnerName: ownerName}
 }
 
-// RunOwnerConjunction performs a conjuction (logical AND operation) on owner
+// RunOwnerConjunction performs a conjunction (logical AND operation) on owner
 // IDs in its member sub-quries' results. I.e. it returns IDs of owners that
 // feature in all members' results. For example, this can be used to identify
 // IDs of ValueTriples that own measurements of multple categries (each

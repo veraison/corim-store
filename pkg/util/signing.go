@@ -69,8 +69,7 @@ func (o *CompositeKeyStore) Get(sc *corim.SignedCorim) (KeyStoreEntry, error) {
 		entry, err := store.Get(sc)
 		if err == nil {
 			return entry, nil
-		} else if !errors.Is(err, ErrKeyNotFound) {
-			// coverage:ignore
+		} else if !errors.Is(err, ErrKeyNotFound) { // coverage-ignore
 			return nil, err
 		}
 	}
@@ -122,8 +121,7 @@ func KeyEntryFromPublicKey(pub crypto.PublicKey) (*KeyEntry, error) {
 	}
 
 	keyBytes, err := coseKey.MarshalCBOR()
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, err
 	}
 
@@ -150,14 +148,12 @@ func KeyStoreFromJWKBytes(data []byte) (*SingleKeyStore, error) {
 	}
 
 	jpub, err := key.PublicKey()
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, err
 	}
 
 	var pub crypto.PublicKey
-	if err := jpub.Raw(&pub); err != nil {
-		// coverage:ignore
+	if err := jpub.Raw(&pub); err != nil { // coverage-ignore
 		return nil, err
 	}
 
@@ -220,8 +216,7 @@ func NewX5ChainKeyStoreWithSystemCerts() (*X5ChainKeyStore, error) {
 
 	var err error
 	ret.rootCerts, err = x509.SystemCertPool()
-	if err != nil {
-		// coverage:ignore
+	if err != nil { // coverage-ignore
 		return nil, err
 	}
 
@@ -271,18 +266,18 @@ func (o *X5ChainKeyStore) AddCertFromBytes(bytes []byte) error {
 // AddCertFromPEMPath parses a certificate from the file at the specified path
 // and adds it to its root certs.
 func (o *X5ChainKeyStore) AddCertFromPEMPath(path string) error {
-	pem, err := os.ReadFile(path)
+	pemBytes, err := os.ReadFile(path)
 	if err != nil {
 		return err
 	}
 
-	return o.AddCertFromPEMBytes(pem)
+	return o.AddCertFromPEMBytes(pemBytes)
 }
 
 // AddCertFromPEMBytes parses a certificate from the specified buffer and adds
 // it to its root certs.
-func (o *X5ChainKeyStore) AddCertFromPEMBytes(pem []byte) error {
-	if !o.rootCerts.AppendCertsFromPEM(pem) {
+func (o *X5ChainKeyStore) AddCertFromPEMBytes(pemBytes []byte) error {
+	if !o.rootCerts.AppendCertsFromPEM(pemBytes) {
 		return ErrBadCert
 	}
 

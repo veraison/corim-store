@@ -460,12 +460,12 @@ func updateEnvironmentQueryFromFlags(query *storemod.EnvironmentQuery, flags *pf
 		query.Vendor(vendor)
 	}
 
-	model, err := flags.GetString("model")
+	modelName, err := flags.GetString("model")
 	if err != nil {
 		panic(err)
 	}
-	if model != "" {
-		query.Model(model)
+	if modelName != "" {
+		query.Model(modelName)
 	}
 
 	layerInt, err := flags.GetInt64("layer")
@@ -541,7 +541,7 @@ func updateEnvironmentQueryFromFlags(query *storemod.EnvironmentQuery, flags *pf
 	return nil
 }
 
-func parseEnvironmentID(text string) ([]byte, string, bool, error) {
+func parseEnvironmentID(text string) (idBytes []byte, idType string, typed bool, err error) {
 	var typeText string
 	var valueText string
 	var useType bool

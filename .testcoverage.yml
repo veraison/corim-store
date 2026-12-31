@@ -1,0 +1,16 @@
+# cover.out is generated during make coverage
+profile: cover.out
+
+threshold: # decimals are ignored by go-test-coverage
+  package: 87
+  total: 75
+
+override:
+  - path: ^cmd/corim-store/cmd$ # CLI commands have no unit tests yet
+    threshold: 0
+  - path: ^pkg/migrations$ # rollbacks are not run by the unit tests
+    threshold: 40
+
+exclude:
+  paths:
+    - ^pkg/db/test_helpers\.go$ # only built with the test tag

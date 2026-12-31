@@ -32,11 +32,11 @@ var deactivateCmd = &cobra.Command{
 }
 
 func setActiveCommand(cmd *cobra.Command, value bool) error {
-	store, err := store.Open(context.Background(), cliConfig.Store())
+	st, err := store.Open(context.Background(), cliConfig.Store())
 	if err != nil {
 		return err
 	}
-	defer func() { CheckErr(store.Close()) }()
+	defer func() { CheckErr(st.Close()) }()
 
 	keyTripleIDs, err := cmd.Flags().GetInt64Slice("key-triple")
 	if err != nil {
@@ -44,7 +44,7 @@ func setActiveCommand(cmd *cobra.Command, value bool) error {
 	}
 
 	if len(keyTripleIDs) != 0 {
-		if err := keyTriplesSetActive(store, keyTripleIDs, value); err != nil {
+		if err := keyTriplesSetActive(st, keyTripleIDs, value); err != nil {
 			return fmt.Errorf("key triples: %w", err)
 		}
 	}
@@ -55,7 +55,7 @@ func setActiveCommand(cmd *cobra.Command, value bool) error {
 	}
 
 	if len(valueTripleIDs) != 0 {
-		if err := valueTriplesSetActive(store, valueTripleIDs, value); err != nil {
+		if err := valueTriplesSetActive(st, valueTripleIDs, value); err != nil {
 			return fmt.Errorf("value triples: %w", err)
 		}
 	}
@@ -69,11 +69,11 @@ func setActiveCommand(cmd *cobra.Command, value bool) error {
 		var moduleTagIDs []int64
 		for _, idText := range moduleTagTextIDs {
 			var ids []int64
-			err := store.DB.NewSelect().
+			err := st.DB.NewSelect().
 				TableExpr("module_tags as mod").
 				ColumnExpr("mod.id as id").
 				Where("mod.tag_id = ?", idText).
-				Scan(store.Ctx, &ids)
+				Scan(st.Ctx, &ids)
 
 			if err != nil {
 				return err
@@ -82,7 +82,7 @@ func setActiveCommand(cmd *cobra.Command, value bool) error {
 			moduleTagIDs = append(moduleTagIDs, ids...)
 		}
 
-		if err := moduleTagsSetActive(store, moduleTagIDs, value); err != nil {
+		if err := moduleTagsSetActive(st, moduleTagIDs, value); err != nil {
 			return fmt.Errorf("module tags: %w", err)
 		}
 	}
@@ -96,12 +96,12 @@ func setActiveCommand(cmd *cobra.Command, value bool) error {
 		var moduleTagIDs []int64
 		for _, idText := range manifestTextIDs {
 			var ids []int64
-			err = store.DB.NewSelect().
+			err = st.DB.NewSelect().
 				TableExpr("module_tags as mod").
 				ColumnExpr("mod.id as id").
 				Join("JOIN manifests AS man ON man.id = mod.manifest_id").
 				Where("man.manifest_id = ?", idText).
-				Scan(store.Ctx, &ids)
+				Scan(st.Ctx, &ids)
 
 			if err != nil {
 				return err
@@ -110,7 +110,7 @@ func setActiveCommand(cmd *cobra.Command, value bool) error {
 			moduleTagIDs = append(moduleTagIDs, ids...)
 		}
 
-		if err := moduleTagsSetActive(store, moduleTagIDs, value); err != nil {
+		if err := moduleTagsSetActive(st, moduleTagIDs, value); err != nil {
 			return fmt.Errorf("manifests: %w", err)
 		}
 	}
@@ -118,24 +118,24 @@ func setActiveCommand(cmd *cobra.Command, value bool) error {
 	return nil
 }
 
-func moduleTagsSetActive(store *store.Store, ids []int64, value bool) error {
+func moduleTagsSetActive(st *store.Store, ids []int64, value bool) error {
 	for _, id := range ids {
 		var keyTripleIDs []int64
 		noKeyTriples := false
 
-		err := store.DB.NewSelect().
+		err := st.DB.NewSelect().
 			Model(&keyTripleIDs).
 			TableExpr("key_triples as kt").
 			Column("id").
 			Where("kt.module_id = ?", id).
-			Scan(store.Ctx)
+			Scan(st.Ctx)
 
 		if err != nil && err != sql.ErrNoRows { // nolint:gocritic
 			return fmt.Errorf("scanning key triples: %w", err)
 		} else if err == sql.ErrNoRows || len(keyTripleIDs) == 0 {
 			noKeyTriples = true
 		} else {
-			if err := keyTriplesSetActive(store, keyTripleIDs, value); err != nil {
+			if err := keyTriplesSetActive(st, keyTripleIDs, value); err != nil {
 				return err
 			}
 		}
@@ -143,19 +143,19 @@ func moduleTagsSetActive(store *store.Store, ids []int64, value bool) error {
 		var valueTripleIDs []int64
 		noValueTriples := false
 
-		err = store.DB.NewSelect().
+		err = st.DB.NewSelect().
 			Model(&valueTripleIDs).
 			TableExpr("value_triples as vt").
 			Column("id").
 			Where("vt.owner_id = ? AND vt.owner_type = ?", id, "module").
-			Scan(store.Ctx)
+			Scan(st.Ctx)
 
 		if err != nil && err != sql.ErrNoRows { // nolint:gocritic
 			return fmt.Errorf("scanning value triples: %w", err)
 		} else if err == sql.ErrNoRows || len(valueTripleIDs) == 0 {
 			noValueTriples = true
 		} else {
-			if err := valueTriplesSetActive(store, valueTripleIDs, value); err != nil {
+			if err := valueTriplesSetActive(st, valueTripleIDs, value); err != nil {
 				return err
 			}
 		}
@@ -168,20 +168,20 @@ func moduleTagsSetActive(store *store.Store, ids []int64, value bool) error {
 	return nil
 }
 
-func keyTriplesSetActive(store *store.Store, ids []int64, value bool) error {
-	return setActive[model.KeyTriple](store, ids, value)
+func keyTriplesSetActive(st *store.Store, ids []int64, value bool) error {
+	return setActive[model.KeyTriple](st, ids, value)
 }
 
-func valueTriplesSetActive(store *store.Store, ids []int64, value bool) error {
-	return setActive[model.ValueTriple](store, ids, value)
+func valueTriplesSetActive(st *store.Store, ids []int64, value bool) error {
+	return setActive[model.ValueTriple](st, ids, value)
 }
 
-func setActive[T any](store *store.Store, ids []int64, value bool) error {
-	_, err := store.DB.NewUpdate().
+func setActive[T any](st *store.Store, ids []int64, value bool) error {
+	_, err := st.DB.NewUpdate().
 		Model((*T)(nil)).
 		Set("is_active = ?", value).
 		Where("id IN (?)", bun.In(ids)).
-		Exec(store.Ctx)
+		Exec(st.Ctx)
 
 	return err
 }

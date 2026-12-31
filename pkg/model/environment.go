@@ -302,7 +302,7 @@ func (o *Environment) DeleteIfOrphaned(ctx context.Context, db bun.IDB) error {
 	for _, table := range environmentOwners {
 		ownerIDs, err := o.getOwnerIDs(ctx, db, table)
 		if err != nil {
-			return fmt.Errorf("error getting enviroment owners from %q: %w", table, err)
+			return fmt.Errorf("error getting environment owners from %q: %w", table, err)
 		}
 
 		if len(ownerIDs) != 0 {

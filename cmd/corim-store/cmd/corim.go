@@ -154,12 +154,12 @@ func runDumpCommand(cmd *cobra.Command, args []string) error {
 			return err
 		}
 
-		corim, err := manifest.ToCoRIM()
+		rim, err := manifest.ToCoRIM()
 		if err != nil {
 			return fmt.Errorf("could not convert manifest to CoRIM: %w", err)
 		}
 
-		bytes, err = corim.ToCBOR()
+		bytes, err = rim.ToCBOR()
 		if err != nil {
 			return fmt.Errorf("could not encode CoRIM: %w", err)
 		}
